@@ -1,0 +1,25 @@
+{
+  "name": "Lịch Nhắc Âm Dương",
+  "short_name": "Lịch Nhắc",
+  "description": "Nhắc sinh nhật, đám giỗ, công việc, lịch hẹn Âm lịch & Dương lịch",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    {
+      "src": "/wedmaomao.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/wedmaomao.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

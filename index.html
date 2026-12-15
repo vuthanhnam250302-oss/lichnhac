@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Lịch Nhắc • Âm Dương Lịch</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/jpeg" href="/wedmaomao.jpg" />
+  <link rel="apple-touch-icon" href="/wedmaomao.jpg" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lịch Nhắc" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      background-color: #0b1120;
+      color: #f1f5f9;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .pro-card {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.96) 0%, rgba(15, 23, 42, 0.96) 100%);
+      border: 1px solid #1e293b;
+      box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.6);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-24">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-[#0b1120]/95 backdrop-blur-md">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="/wedmaomao.jpg" alt="Lịch Nhắc"
+          class="w-10 h-10 rounded-xl object-cover border border-emerald-500/50 bg-white shrink-0 shadow-md" />
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-black tracking-tight text-white truncate">Lịch Nhắc Âm Dương</h1>
+          <p id="headerTodayStr" class="text-[11px] sm:text-xs text-emerald-400 font-semibold truncate">Đang tải ngày hôm nay...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnInstallApp" type="button" onclick="triggerInstallPwa()"
+          class="hidden px-2.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-bold cursor-pointer">
+          📲 Cài App
+        </button>
+        <button id="btnNotif" type="button" onclick="openSettingsModal()" title="Thông báo & Sao lưu"
+          class="w-10 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-base cursor-pointer relative">
+          🔔
+          <span id="notifDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400"></span>
+        </button>
+        <button type="button" onclick="shareApp()" title="Chia sẻ cho bạn bè"
+          class="w-10 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-base cursor-pointer">
+          🔗
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-4 space-y-4">
+    <!-- Toast thông báo tự động dọn dẹp / trạng thái -->
+    <div id="toastBanner" class="hidden rounded-xl bg-emerald-500/15 border border-emerald-500/40 px-3.5 py-2.5 text-xs text-emerald-200 flex items-center justify-between gap-2">
+      <span id="toastText"></span>
+      <button type="button" onclick="hideToast()" class="text-emerald-300 hover:text-white font-bold px-1">✕</button>
+    </div>
+
+    <!-- Thẻ Hôm nay (Dương & Âm lịch) -->
+    <section class="pro-card rounded-2xl p-4 border-t-2 border-t-emerald-500">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Hôm nay</span>
+          <div id="heroSolar" class="text-xl sm:text-2xl font-black text-white mt-0.5">--</div>
+          <div id="heroLunar" class="text-xs sm:text-sm text-amber-300 font-semibold mt-1">--</div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="text-[11px] text-slate-400">Sắp tới (7 ngày)</div>
+          <div id="upcomingCountBadge" class="text-2xl font-black text-emerald-400 mt-0.5">0</div>
+          <div class="text-[11px] text-slate-500">sự kiện</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chuyển chế độ xem + Tìm kiếm -->
+    <section class="flex flex-col sm:flex-row gap-2.5">
+      <div class="grid grid-cols-2 rounded-xl bg-slate-950 p-1 border border-slate-800 text-xs shrink-0 sm:w-56">
+        <button id="tabList" type="button" onclick="switchView('list')"
+          class="py-2 rounded-lg font-extrabold bg-emerald-500 text-slate-950 transition cursor-pointer">
+          📋 Danh sách
+        </button>
+        <button id="tabCalendar" type="button" onclick="switchView('calendar')"
+          class="py-2 rounded-lg font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+          📅 Lịch tháng
+        </button>
+      </div>
+      <div class="relative flex-1">
+        <input id="searchInput" type="text" placeholder="Tìm sinh nhật, đám giỗ, ghi chú..."
+          oninput="renderAll()"
+          class="w-full h-10 pl-3.5 pr-9 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none" />
+        <span class="absolute right-3 top-2.5 text-slate-500 text-sm">🔍</span>
+      </div>
+    </section>
+
+    <!-- Thanh lọc theo Nhóm -->
+    <section class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="groupFilterBar"></section>
+
+    <!-- VIEW 1: Danh sách Đếm ngược -->
+    <section id="listView" class="space-y-3"></section>
+
+    <!-- VIEW 2: Lịch tháng Âm - Dương -->
+    <section id="calendarView" class="hidden space-y-4">
+      <div class="pro-card rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="changeCalMonth(-1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">‹</button>
+          <div class="text-center">
+            <h2 id="calMonthTitle" class="text-base font-black text-white">--</h2>
+            <button type="button" onclick="jumpCalToday()" class="text-[11px] text-emerald-400 font-semibold hover:underline cursor-pointer">Về hôm nay</button>
+          </div>
+          <button type="button" onclick="changeCalMonth(1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">›</button>
+        </div>
+
+        <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-400 border-b border-slate-800 pb-2">
+          <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div class="text-sky-400">T7</div><div class="text-rose-400">CN</div>
+        </div>
+        <div id="calGrid" class="grid grid-cols-7 gap-1"></div>
+      </div>
+
+      <!-- Chi tiết ngày đang chọn trên lịch -->
+      <div id="calSelectedPanel" class="pro-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 id="calSelSolar" class="text-sm font-black text-white">--</h3>
+            <p id="calSelLunar" class="text-xs text-amber-300 font-medium">--</p>
+          </div>
+          <button type="button" onclick="openEventModalForSelectedDay()"
+            class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+            + Thêm ngày này
+          </button>
+        </div>
+        <div id="calSelEvents" class="space-y-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Nút Thêm sự kiện nổi (FAB) -->
+  <button type="button" onclick="openEventModal()"
+    class="fixed right-5 bottom-6 z-40 h-14 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-sm shadow-xl shadow-emerald-950/80 flex items-center gap-2 cursor-pointer">
+    <span class="text-xl leading-none">+</span> Thêm lịch nhắc
+  </button>
+
+  <!-- MODAL 1: Thêm / Sửa sự kiện -->
+  <div id="eventModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#111827] border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 id="eventModalTitle" class="text-base font-black text-white">Thêm lịch nhắc mới</h3>
+        <button type="button" onclick="closeEventModal()" class="text-slate-400 hover:text-white text-xl px-2 cursor-pointer">✕</button>
+      </div>
+
+      <input type="hidden" id="evId" />
+
+      <div class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Nội dung / Tên sự kiện *</label>
+          <input id="evTitle" type="text" placeholder="VD: Sinh nhật Mẹ, Đám giỗ Ông nội, Đi Đà Lạt..."
+            class="w-full h-11 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold focus:border-emerald-500 focus:outline-none" />
+        </div>
+
+        <!-- Chọn loại lịch: Dương / Âm -->
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">Loại lịch</label>
+          <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-950 p-1 border border-slate-800">
+            <button id="btnCalSolar" type="button" onclick="setFormCalendar('solar')"
+              class="py-2 rounded-lg text-xs font-extrabold bg-emerald-500 text-slate-950 cursor-pointer">
+              ☀️ Dương lịch
+            </button>
+            <button id="btnCalLunar" type="button" onclick="setFormCalendar('lunar')"
+              class="py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white cursor-pointer">
+              🌙 Âm lịch
+            </button>
+          </div>
+        </div>
+
+        <!-- Chọn Ngày / Tháng / Năm -->
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">Ngày</label>
+            <select id="evDay" onchange="updateDatePreview()"
+              class="w-full h-11 px-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-bold"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">Tháng</label>
+            <select id="evMonth" onchange="updateDatePreview()"
+              class="w-full h-11 px-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-bold"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">Năm</label>
+            <input id="evYear" type="number" min="1900" max="2100" oninput="updateDatePreview()"
+              class="w-full h-11 px-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-bold" />
+          </div>
+        </div>
+
+        <div id="leapMonthWrap" class="hidden flex items-center gap-2">
+          <input id="evLeap" type="checkbox" onchange="updateDatePreview()" class="w-4 h-4 accent-emerald-500 rounded" />
+          <label for="evLeap" class="text-xs text-slate-300">Đây là tháng nhuận (Âm lịch)</label>
+        </div>
+
+        <!-- Dòng đối chiếu quy đổi tự động -->
+        <div id="dateConvertPreview" class="rounded-xl bg-slate-950/90 border border-slate-800 px-3 py-2 text-xs text-amber-300 font-medium">
+          --
+        </div>
+
+        <!-- Tần suất lặp & Nhắc trước -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Tần suất lặp</label>
+            <select id="evRepeat" onchange="toggleRepeatHint()"
+              class="w-full h-11 px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs sm:text-sm font-semibold">
+              <option value="once">1 ngày (Tự xóa khi hết hạn)</option>
+              <option value="yearly">Hàng năm</option>
+              <option value="monthly">Hàng tháng</option>
+              <option value="weekly">Hàng tuần</option>
+              <option value="daily">Hàng ngày</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Nhắc sớm</label>
+            <select id="evRemindBefore"
+              class="w-full h-11 px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs sm:text-sm font-semibold">
+              <option value="0">Đúng ngày</option>
+              <option value="1">Trước 1 ngày</option>
+              <option value="3">Trước 3 ngày</option>
+              <option value="7">Trước 7 ngày</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="onceDeleteHint" class="text-[11px] text-sky-300/90 bg-sky-500/10 border border-sky-500/25 rounded-lg px-2.5 py-1.5">
+          ℹ️ Chế độ 1 ngày sẽ tự động xóa sạch khỏi danh sách sau khi qua hết ngày diễn ra.
+        </p>
+
+        <!-- Nhóm & Giờ -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-slate-300">Nhóm</label>
+              <button type="button" onclick="openGroupModal()" class="text-[11px] text-emerald-400 font-bold hover:underline cursor-pointer">+ Tạo nhóm</button>
+            </div>
+            <select id="evGroup"
+              class="w-full h-11 px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs sm:text-sm font-semibold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Giờ hẹn (tùy chọn)</label>
+            <input id="evTime" type="time" value="08:00"
+              class="w-full h-11 px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Ghi chú thêm</label>
+          <textarea id="evNote" rows="2" placeholder="VD: Chuẩn bị quà, mua trái cây cúng, đặt vé..."
+            class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-emerald-500 focus:outline-none"></textarea>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-800">
+        <button type="button" onclick="closeEventModal()" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold cursor-pointer">Hủy</button>
+        <button type="button" onclick="saveEvent()" class="h-11 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black cursor-pointer">Lưu lịch nhắc</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Quản lý Nhóm -->
+  <div id="groupModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#111827] border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-2xl max-w-md w-full max-h-[85vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-black text-white">Quản lý Nhóm lịch</h3>
+        <button type="button" onclick="closeGroupModal()" class="text-slate-400 hover:text-white text-xl px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div class="grid grid-cols-12 gap-2">
+        <input id="newGroupIcon" type="text" value="⭐" maxlength="4"
+          class="col-span-2 h-10 text-center rounded-xl bg-slate-950 border border-slate-700 text-base" />
+        <input id="newGroupName" type="text" placeholder="Tên nhóm mới (VD: Học tập)"
+          class="col-span-6 h-10 px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" />
+        <input id="newGroupColor" type="color" value="#10b981"
+          class="col-span-2 h-10 w-full p-1 rounded-xl bg-slate-950 border border-slate-700 cursor-pointer" />
+        <button type="button" onclick="addNewGroup()"
+          class="col-span-2 h-10 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer">+</button>
+      </div>
+
+      <div id="groupManageList" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Thông báo App & Sao lưu dữ liệu -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#111827] border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-black text-white">Thông báo App &amp; Dữ liệu</h3>
+        <button type="button" onclick="closeSettingsModal()" class="text-slate-400 hover:text-white text-xl px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-bold text-white">🔔 Thông báo trên điện thoại</span>
+          <span id="notifStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold">Chưa bật</span>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Cấp quyền để app gửi thông báo hệ thống khi có sinh nhật, đám giỗ hoặc lịch hẹn sắp tới. Trên iPhone, hãy bấm <strong>Thêm vào Màn hình chính</strong> trước rồi mới bật.
+        </p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="requestNotifPermission()"
+            class="h-10 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black cursor-pointer">
+            Bật thông báo
+          </button>
+          <button type="button" onclick="sendTestNotification()"
+            class="h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 cursor-pointer">
+            Gửi thử ngay
+          </button>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 space-y-2.5">
+        <div class="text-sm font-bold text-white">💾 Sao lưu &amp; Chuyển máy</div>
+        <p class="text-xs text-slate-400">Dữ liệu của mỗi người được lưu riêng tư ngay trên thiết bị. Bạn có thể tải file sao lưu khi đổi điện thoại.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="exportBackup()"
+            class="h-10 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-bold cursor-pointer">
+            ⬇️ Xuất file sao lưu
+          </button>
+          <button type="button" onclick="document.getElementById('importFile').click()"
+            class="h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold cursor-pointer">
+            ⬆️ Nhập file sao lưu
+          </button>
+          <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importBackup(event)" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. THUẬT TOÁN ÂM - DƯƠNG LỊCH CHUẨN VIỆT NAM (UTC+7 • HỒ NGỌC ĐỨC)
+    // =========================================================================
+    function jdFromDate(dd, mm, yy) {
+      const a = Math.floor((14 - mm) / 12);
+      const y = yy + 4800 - a;
+      const m = mm + 12 * a - 3;
+      let jd = dd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+      if (jd < 2299161) {
+        jd = dd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - 32083;
+      }
+      return jd;
+    }
+
+    function jdToDate(jd) {
+      let a, b, c;
+      if (jd > 2299160) {
+        a = jd + 32044;
+        b = Math.floor((4 * a + 3) / 146097);
+        c = a - Math.floor((b * 146097) / 4);
+      } else {
+        b = 0;
+        c = jd + 32082;
+      }
+      const d = Math.floor((4 * c + 3) / 1461);
+      const e = c - Math.floor((1461 * d) / 4);
+      const m = Math.floor((5 * e + 2) / 153);
+      const day = e - Math.floor((153 * m + 2) / 5) + 1;
+      const month = m + 3 - 12 * Math.floor(m / 10);
+      const year = b * 100 + d - 4800 + Math.floor(m / 10);
+      return { day, month, year };
+    }
+
+    function getNewMoonDay(k, timeZone = 7) {
+      const T = k / 1236.85;
+      const T2 = T * T;
+      const T3 = T2 * T;
+      const dr = Math.PI / 180;
+      let Jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+      Jd1 += 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+      const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+      const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+      const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+      let C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
+      C1 = C1 - 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr);
+      C1 = C1 - 0.0004 * Math.sin(dr * 3 * Mpr);
+      C1 = C1 + 0.0104 * Math.sin(dr * 2 * F) - 0.0051 * Math.sin(dr * (M + Mpr));
+      C1 = C1 - 0.0074 * Math.sin(dr * (M - Mpr)) + 0.0004 * Math.sin(dr * (2 * F + M));
+      C1 = C1 - 0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr));
+      C1 = C1 + 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (2 * Mpr + M));
+      const deltat = T < -11
+        ? 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3
+        : -0.000278 + 0.000265 * T + 0.000262 * T2;
+      return Math.floor(Jd1 + C1 - deltat + 0.5 + timeZone / 24);
+    }
+
+    function getSunLongitude(jdn, timeZone = 7) {
+      const T = (jdn - 2451545.5 - timeZone / 24) / 36525;
+      const T2 = T * T;
+      const dr = Math.PI / 180;
+      const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+      const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+      let DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+      DL += (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+      let L = (L0 + DL) * dr;
+      L -= Math.PI * 2 * Math.floor(L / (Math.PI * 2));
+      return Math.floor((L / Math.PI) * 6);
+    }
+
+    function getLunarMonth11(yy, timeZone = 7) {
+      const off = jdFromDate(31, 12, yy) - 2415021;
+      const k = Math.floor(off / 29.530588853);
+      let nm = getNewMoonDay(k, timeZone);
+      if (getSunLongitude(nm, timeZone) >= 9) nm = getNewMoonDay(k - 1, timeZone);
+      return nm;
+    }
+
+    function getLeapMonthOffset(a11, timeZone = 7) {
+      const k = Math.floor((a11 - 2415021.076998695) / 29.530588853 + 0.5);
+      let last = 0, i = 1;
+      let arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
+      do {
+        last = arc;
+        i++;
+        arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
+      } while (arc !== last && i < 14);
+      return i - 1;
+    }
+
+    function convertSolar2Lunar(dd, mm, yy, timeZone = 7) {
+      const dayNumber = jdFromDate(dd, mm, yy);
+      const k = Math.floor((dayNumber - 2415021.076998695) / 29.530588853);
+      let monthStart = getNewMoonDay(k + 1, timeZone);
+      if (monthStart > dayNumber) monthStart = getNewMoonDay(k, timeZone);
+      let a11 = getLunarMonth11(yy, timeZone);
+      let b11 = a11;
+      let lunarYear;
+      if (a11 >= monthStart) {
+        lunarYear = yy;
+        a11 = getLunarMonth11(yy - 1, timeZone);
+      } else {
+        lunarYear = yy + 1;
+        b11 = getLunarMonth11(yy + 1, timeZone);
+      }
+      const lunarDay = dayNumber - monthStart + 1;
+      const diff = Math.floor((monthStart - a11) / 29);
+      let lunarLeap = 0;
+      let lunarMonth = diff + 11;
+      if (b11 - a11 > 365) {
+        const leapMonthDiff = getLeapMonthOffset(a11, timeZone);
+        if (diff >= leapMonthDiff) {
+          lunarMonth = diff + 10;
+          if (diff === leapMonthDiff) lunarLeap = 1;
+        }
+      }
+      if (lunarMonth > 12) lunarMonth -= 12;
+      if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
+      return { day: lunarDay, month: lunarMonth, year: lunarYear, leap: lunarLeap };
+    }
+
+    function convertLunar2Solar(lunarDay, lunarMonth, lunarYear, lunarLeap = 0, timeZone = 7) {
+      let a11, b11;
+      if (lunarMonth < 11) {
+        a11 = getLunarMonth11(lunarYear - 1, timeZone);
+        b11 = getLunarMonth11(lunarYear, timeZone);
+      } else {
+        a11 = getLunarMonth11(lunarYear, timeZone);
+        b11 = getLunarMonth11(lunarYear + 1, timeZone);
+      }
+      const k = Math.floor(0.5 + (a11 - 2415021.076998695) / 29.530588853);
+      let off = lunarMonth - 11;
+      if (off < 0) off += 12;
+      if (b11 - a11 > 365) {
+        const leapOff = getLeapMonthOffset(a11, timeZone);
+        let leapMonth = leapOff - 2;
+        if (leapMonth < 0) leapMonth += 12;
+        if (lunarLeap !== 0 && lunarMonth !== leapMonth) {
+          return null;
+        } else if (lunarLeap !== 0 || off >= leapOff) {
+          off += 1;
+        }
+      }
+      const monthStart = getNewMoonDay(k + off, timeZone);
+      const nextMonthStart = getNewMoonDay(k + off + 1, timeZone);
+      const maxDays = nextMonthStart - monthStart;
+      const clampedDay = Math.min(lunarDay, maxDays);
+      const res = jdToDate(monthStart + clampedDay - 1);
+      return { ...res, clamped: clampedDay !== lunarDay, maxDays };
+    }
+
+    const CAN = ['Canh', 'Tân', 'Nhâm', 'Quý', 'Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ'];
+    const CHI = ['Thân', 'Dậu', 'Tuất', 'Hợi', 'Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi'];
+    const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+    const getYearCanChi = (y) => `${CAN[y % 10]} ${CHI[y % 12]}`;
+
+    // =========================================================================
+    // 2. TRẠNG THÁI & LƯU TRỮ CỤC BỘ (RIÊNG TƯ CHO TỪNG NGƯỜI DÙNG)
+    // =========================================================================
+    const KEY_EVENTS = 'lichnhac_events_v1';
+    const KEY_GROUPS = 'lichnhac_groups_v1';
+    const KEY_NOTIFIED = 'lichnhac_notified_v1';
+
+    const DEFAULT_GROUPS = [
+      { id: 'birthday', name: 'Sinh nhật', icon: '🎂', color: '#ec4899' },
+      { id: 'memorial', name: 'Đám giỗ', icon: '🕯️', color: '#f59e0b' },
+      { id: 'work', name: 'Công việc', icon: '💼', color: '#3b82f6' },
+      { id: 'hangout', name: 'Đi chơi', icon: '☕', color: '#10b981' },
+      { id: 'travel', name: 'Du lịch', icon: '✈️', color: '#06b6d4' },
+      { id: 'other', name: 'Khác', icon: '📌', color: '#8b5cf6' },
+    ];
+
+    let groups = [];
+    let events = [];
+    let activeGroupFilter = 'ALL';
+    let currentView = 'list';
+    let formCalendar = 'solar';
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth() + 1;
+    let selectedCalDate = getTodayObj();
+    let deferredInstallPrompt = null;
+
+    function getTodayObj() {
+      const n = new Date();
+      return { day: n.getDate(), month: n.getMonth() + 1, year: n.getFullYear() };
+    }
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const toDateObj = (d, m, y) => new Date(y, m - 1, d, 0, 0, 0, 0);
+    const daysInSolarMonth = (m, y) => new Date(y, m, 0).getDate();
+    const diffDays = (a, b) => Math.round((a.getTime() - b.getTime()) / 86400000);
+    const escapeHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    function loadData() {
+      try {
+        const g = JSON.parse(localStorage.getItem(KEY_GROUPS) || 'null');
+        groups = Array.isArray(g) && g.length ? g : [...DEFAULT_GROUPS];
+      } catch (_) { groups = [...DEFAULT_GROUPS]; }
+
+      try {
+        const e = JSON.parse(localStorage.getItem(KEY_EVENTS) || '[]');
+        events = Array.isArray(e) ? e : [];
+      } catch (_) { events = []; }
+    }
+
+    function persistData() {
+      localStorage.setItem(KEY_GROUPS, JSON.stringify(groups));
+      localStorage.setItem(KEY_EVENTS, JSON.stringify(events));
+    }
+
+    function getGroup(id) {
+      return groups.find((g) => g.id === id) || groups[0] || DEFAULT_GROUPS[0];
+    }
+
+    // =========================================================================
+    // 3. TÍNH NGÀY DIỄN RA TIẾP THEO & TỰ ĐỘNG XÓA LỊCH 1 NGÀY HẾT HẠN
+    // =========================================================================
+    function getStartSolarDate(ev) {
+      if (ev.calendar === 'lunar') {
+        const s = convertLunar2Solar(ev.day, ev.month, ev.year, ev.leap ? 1 : 0)
+          || convertLunar2Solar(ev.day, ev.month, ev.year, 0);
+        return s ? toDateObj(s.day, s.month, s.year) : toDateObj(ev.day, ev.month, ev.year);
+      }
+      const d = Math.min(ev.day, daysInSolarMonth(ev.month, ev.year));
+      return toDateObj(d, ev.month, ev.year);
+    }
+
+    function getNextOccurrence(ev, todayDate) {
+      const ty = todayDate.getFullYear(), tm = todayDate.getMonth() + 1, td = todayDate.getDate();
+
+      if (ev.repeat === 'once') {
+        const target = getStartSolarDate(ev);
+        if (target < todayDate) return { expired: true };
+        return { date: target, daysLeft: diffDays(target, todayDate) };
+      }
+
+      if (ev.repeat === 'daily') {
+        const start = getStartSolarDate(ev);
+        const target = start > todayDate ? start : todayDate;
+        return { date: target, daysLeft: diffDays(target, todayDate) };
+      }
+
+      if (ev.repeat === 'weekly') {
+        const start = getStartSolarDate(ev);
+        if (start >= todayDate) return { date: start, daysLeft: diffDays(start, todayDate) };
+        const offset = (start.getDay() - todayDate.getDay() + 7) % 7;
+        const target = new Date(todayDate.getTime() + offset * 86400000);
+        return { date: target, daysLeft: offset };
+      }
+
+      if (ev.repeat === 'monthly') {
+        if (ev.calendar === 'solar') {
+          let y = ty, m = tm;
+          let target = toDateObj(Math.min(ev.day, daysInSolarMonth(m, y)), m, y);
+          if (target < todayDate) {
+            m++;
+            if (m > 12) { m = 1; y++; }
+            target = toDateObj(Math.min(ev.day, daysInSolarMonth(m, y)), m, y);
+          }
+          return { date: target, daysLeft: diffDays(target, todayDate) };
+        } else {
+          const baseJd = jdFromDate(td, tm, ty);
+          for (let off = 0; off <= 35; off++) {
+            const s = jdToDate(baseJd + off);
+            const l = convertSolar2Lunar(s.day, s.month, s.year);
+            const nextS = jdToDate(baseJd + off + 1);
+            const nextL = convertSolar2Lunar(nextS.day, nextS.month, nextS.year);
+            if (l.day === ev.day || (ev.day >= 30 && l.day === 29 && nextL.day === 1)) {
+              const target = toDateObj(s.day, s.month, s.year);
+              return { date: target, daysLeft: off };
+            }
+          }
+        }
+      }
+
+      if (ev.repeat === 'yearly') {
+        if (ev.calendar === 'solar') {
+          let target = toDateObj(Math.min(ev.day, daysInSolarMonth(ev.month, ty)), ev.month, ty);
+          if (target < todayDate) {
+            target = toDateObj(Math.min(ev.day, daysInSolarMonth(ev.month, ty + 1)), ev.month, ty + 1);
+          }
+          return { date: target, daysLeft: diffDays(target, todayDate) };
+        } else {
+          const todayLunar = convertSolar2Lunar(td, tm, ty);
+          for (let ly = todayLunar.year - 1; ly <= todayLunar.year + 2; ly++) {
+            const s = convertLunar2Solar(ev.day, ev.month, ly, 0);
+            if (!s) continue;
+            const target = toDateObj(s.day, s.month, s.year);
+            if (target >= todayDate) {
+              return { date: target, daysLeft: diffDays(target, todayDate), clamped: s.clamped };
+            }
+          }
+        }
+      }
+
+      return { date: todayDate, daysLeft: 0 };
+    }
+
+    function doesEventOccurOn(ev, d, m, y) {
+      const cellDate = toDateObj(d, m, y);
+      const start = getStartSolarDate(ev);
+      if (ev.repeat === 'once') return cellDate.getTime() === start.getTime();
+      if (ev.repeat === 'daily') return cellDate >= start;
+      if (ev.repeat === 'weekly') return cellDate >= start && cellDate.getDay() === start.getDay();
+
+      if (ev.repeat === 'monthly') {
+        if (ev.calendar === 'solar') {
+          return d === Math.min(ev.day, daysInSolarMonth(m, y));
+        }
+        const l = convertSolar2Lunar(d, m, y);
+        const nextS = jdToDate(jdFromDate(d, m, y) + 1);
+        const nextL = convertSolar2Lunar(nextS.day, nextS.month, nextS.year);
+        return l.day === ev.day || (ev.day >= 30 && l.day === 29 && nextL.day === 1);
+      }
+
+      if (ev.repeat === 'yearly') {
+        if (ev.calendar === 'solar') {
+          return m === ev.month && d === Math.min(ev.day, daysInSolarMonth(m, y));
+        }
+        const l = convertSolar2Lunar(d, m, y);
+        if (l.leap) return false;
+        const nextS = jdToDate(jdFromDate(d, m, y) + 1);
+        const nextL = convertSolar2Lunar(nextS.day, nextS.month, nextS.year);
+        return l.month === ev.month && (l.day === ev.day || (ev.day >= 30 && l.day === 29 && nextL.day === 1));
+      }
+      return false;
+    }
+
+    function cleanupExpiredEvents() {
+      const t = getTodayObj();
+      const todayDate = toDateObj(t.day, t.month, t.year);
+      const before = events.length;
+      events = events.filter((ev) => !getNextOccurrence(ev, todayDate).expired);
+      const removed = before - events.length;
+      if (removed > 0) {
+        persistData();
+        showToast(`🧹 Đã tự động xóa ${removed} sự kiện 1 ngày quá hạn.`);
+      }
+    }
+
+    // =========================================================================
+    // 4. HIỂN THỊ GIAO DIỆN
+    // =========================================================================
+    const REPEAT_LABELS = {
+      once: '1 ngày (Tự xóa)',
+      daily: 'Hàng ngày',
+      weekly: 'Hàng tuần',
+      monthly: 'Hàng tháng',
+      yearly: 'Hàng năm',
+    };
+
+    function renderHeaderHero() {
+      const t = getTodayObj();
+      const dt = toDateObj(t.day, t.month, t.year);
+      const l = convertSolar2Lunar(t.day, t.month, t.year);
+      const wd = WEEKDAYS[dt.getDay()];
+      const leapTxt = l.leap ? ' (Nhuận)' : '';
+
+      document.getElementById('headerTodayStr').textContent =
+        `${wd}, ${pad2(t.day)}/${pad2(t.month)} • ${pad2(l.day)}/${pad2(l.month)} ÂL`;
+      document.getElementById('heroSolar').textContent =
+        `${wd}, ${pad2(t.day)}/${pad2(t.month)}/${t.year}`;
+      document.getElementById('heroLunar').textContent =
+        `🌙 Âm lịch: Ngày ${pad2(l.day)} tháng ${pad2(l.month)}${leapTxt} năm ${getYearCanChi(l.year)}`;
+
+      const upcoming7 = events.filter((ev) => {
+        const occ = getNextOccurrence(ev, dt);
+        return !occ.expired && occ.daysLeft <= 7;
+      }).length;
+      document.getElementById('upcomingCountBadge').textContent = upcoming7;
+    }
+
+    function renderGroupFilters() {
+      const bar = document.getElementById('groupFilterBar');
+      const chips = [
+        { id: 'ALL', icon: '✨', name: 'Tất cả', color: '#10b981' },
+        ...groups,
+      ];
+      bar.innerHTML = chips.map((g) => {
+        const active = activeGroupFilter === g.id;
+        const style = active
+          ? `background:${g.color}; color:#0b1120; border-color:${g.color};`
+          : `background:rgba(15,23,42,0.9); color:#cbd5e1; border-color:#1e293b;`;
+        return `
+          <button type="button" onclick="setGroupFilter('${g.id}')" style="${style}"
+            class="px-3 py-1.5 rounded-full text-xs font-bold border shrink-0 transition cursor-pointer">
+            ${escapeHtml(g.icon)} ${escapeHtml(g.name)}
+          </button>
+        `;
+      }).join('') + `
+        <button type="button" onclick="openGroupModal()"
+          class="px-3 py-1.5 rounded-full text-xs font-bold border border-dashed border-slate-700 text-slate-400 hover:text-white shrink-0 cursor-pointer">
+          ⚙️ Nhóm
+        </button>
+      `;
+    }
+
+    function setGroupFilter(id) {
+      activeGroupFilter = id;
+      renderAll();
+    }
+
+    function renderListView() {
+      const t = getTodayObj();
+      const todayDate = toDateObj(t.day, t.month, t.year);
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+
+      const items = events
+        .map((ev) => ({ ev, occ: getNextOccurrence(ev, todayDate) }))
+        .filter(({ ev, occ }) => {
+          if (occ.expired) return false;
+          if (activeGroupFilter !== 'ALL' && ev.groupId !== activeGroupFilter) return false;
+          if (q && !(ev.title + ' ' + (ev.note || '')).toLowerCase().includes(q)) return false;
+          return true;
+        })
+        .sort((a, b) => a.occ.daysLeft - b.occ.daysLeft);
+
+      const container = document.getElementById('listView');
+      if (!items.length) {
+        container.innerHTML = `
+          <div class="pro-card rounded-2xl p-8 text-center space-y-2">
+            <div class="text-3xl">🗓️</div>
+            <p class="text-sm font-bold text-white">Chưa có lịch nhắc nào</p>
+            <p class="text-xs text-slate-400">Bấm nút <strong>+ Thêm lịch nhắc</strong> bên dưới để tạo sinh nhật, đám giỗ hoặc lịch hẹn.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(({ ev, occ }) => {
+        const g = getGroup(ev.groupId);
+        const d = occ.date;
+        const solarStr = `${WEEKDAYS[d.getDay()]}, ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
+        const l = convertSolar2Lunar(d.getDate(), d.getMonth() + 1, d.getFullYear());
+        const lunarStr = `${pad2(l.day)}/${pad2(l.month)} ÂL`;
+
+        let badgeTxt = `Còn ${occ.daysLeft} ngày`;
+        let badgeCls = 'bg-slate-800 text-slate-200 border-slate-700';
+        if (occ.daysLeft === 0) {
+          badgeTxt = 'HÔM NAY!';
+          badgeCls = 'bg-rose-500/20 text-rose-300 border-rose-500/50 animate-pulse';
+        } else if (occ.daysLeft === 1) {
+          badgeTxt = 'NGÀY MAI';
+          badgeCls = 'bg-amber-500/20 text-amber-300 border-amber-500/50';
+        } else if (occ.daysLeft <= (Number(ev.remindBefore) || 0) || occ.daysLeft <= 3) {
+          badgeCls = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+        }
+
+        const calTag = ev.calendar === 'lunar'
+          ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-bold">🌙 Âm lịch</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px] font-bold">☀️ Dương lịch</span>`;
+
+        return `
+          <article class="pro-card rounded-2xl p-4 space-y-2.5" style="border-left: 4px solid ${g.color};">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 space-y-1">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-200">
+                    ${escapeHtml(g.icon)} ${escapeHtml(g.name)}
+                  </span>
+                  ${calTag}
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-semibold">${REPEAT_LABELS[ev.repeat] || ''}</span>
+                </div>
+                <h3 class="text-base font-extrabold text-white break-words">${escapeHtml(ev.title)}</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl text-xs font-black border shrink-0 ${badgeCls}">${badgeTxt}</span>
+            </div>
+
+            <div class="text-xs text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>📅 ${solarStr}</span>
+              <span class="text-amber-300/90">🌙 ${lunarStr}</span>
+              ${ev.time ? `<span class="text-slate-400">⏰ ${escapeHtml(ev.time)}</span>` : ''}
+            </div>
+
+            ${ev.note ? `<p class="text-xs text-slate-400 bg-slate-950/70 rounded-xl px-3 py-2 border border-slate-800/80">${escapeHtml(ev.note)}</p>` : ''}
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">
+              <button type="button" onclick="downloadICS('${ev.id}')"
+                class="text-sky-400 hover:text-sky-300 font-semibold cursor-pointer">
+                📆 Thêm vào Lịch máy
+              </button>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="openEventModal('${ev.id}')" class="text-slate-300 hover:text-white font-semibold cursor-pointer">✏️ Sửa</button>
+                <button type="button" onclick="deleteEvent('${ev.id}')" class="text-rose-400 hover:text-rose-300 font-semibold cursor-pointer">🗑️ Xóa</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // --- Chế độ Lịch tháng Âm - Dương ---
+    function switchView(v) {
+      currentView = v;
+      const activeCls = 'py-2 rounded-lg font-extrabold bg-emerald-500 text-slate-950 transition cursor-pointer';
+      const idleCls = 'py-2 rounded-lg font-semibold text-slate-300 hover:text-white transition cursor-pointer';
+      document.getElementById('tabList').className = v === 'list' ? activeCls : idleCls;
+      document.getElementById('tabCalendar').className = v === 'calendar' ? activeCls : idleCls;
+      document.getElementById('listView').classList.toggle('hidden', v !== 'list');
+      document.getElementById('calendarView').classList.toggle('hidden', v !== 'calendar');
+      if (v === 'calendar') renderCalendar();
+    }
+
+    function changeCalMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 1) { calMonth = 12; calYear--; }
+      if (calMonth > 12) { calMonth = 1; calYear++; }
+      renderCalendar();
+    }
+
+    function jumpCalToday() {
+      const t = getTodayObj();
+      calYear = t.year; calMonth = t.month;
+      selectedCalDate = { ...t };
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      document.getElementById('calMonthTitle').textContent = `Tháng ${pad2(calMonth)} / ${calYear}`;
+      const firstDay = new Date(calYear, calMonth - 1, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const totalDays = daysInSolarMonth(calMonth, calYear);
+      const today = getTodayObj();
+
+      let html = '';
+      for (let i = 0; i < startOffset; i++) html += `<div class="h-14"></div>`;
+
+      for (let d = 1; d <= totalDays; d++) {
+        const l = convertSolar2Lunar(d, calMonth, calYear);
+        const isToday = d === today.day && calMonth === today.month && calYear === today.year;
+        const isSel = d === selectedCalDate.day && calMonth === selectedCalDate.month && calYear === selectedCalDate.year;
+        const dayEvents = events.filter((ev) =>
+          (activeGroupFilter === 'ALL' || ev.groupId === activeGroupFilter) && doesEventOccurOn(ev, d, calMonth, calYear)
+        );
+        const lunarTxt = l.day === 1 ? `${l.day}/${l.month}` : `${l.day}`;
+        const lunarCls = (l.day === 1 || l.day === 15) ? 'text-amber-400 font-bold' : 'text-slate-500';
+        const dots = dayEvents.slice(0, 3).map((ev) =>
+          `<span class="w-1.5 h-1.5 rounded-full" style="background:${getGroup(ev.groupId).color}"></span>`
+        ).join('');
+
+        let cellCls = 'border-slate-800/80 bg-slate-950/60 hover:bg-slate-800/80';
+        if (isSel) cellCls = 'border-emerald-400 bg-emerald-500/20';
+        else if (isToday) cellCls = 'border-sky-400/70 bg-sky-500/10';
+
+        html += `
+          <button type="button" onclick="selectCalDay(${d}, ${calMonth}, ${calYear})"
+            class="h-14 rounded-xl border ${cellCls} flex flex-col items-center justify-between py-1.5 transition cursor-pointer">
+            <span class="text-xs font-extrabold ${isToday ? 'text-sky-300' : 'text-white'}">${d}</span>
+            <span class="text-[10px] leading-none ${lunarCls}">${lunarTxt}</span>
+            <div class="flex items-center gap-0.5 h-1.5">${dots}</div>
+          </button>
+        `;
+      }
+      document.getElementById('calGrid').innerHTML = html;
+      renderSelectedCalDay();
+    }
+
+    function selectCalDay(d, m, y) {
+      selectedCalDate = { day: d, month: m, year: y };
+      renderCalendar();
+    }
+
+    function renderSelectedCalDay() {
+      const { day, month, year } = selectedCalDate;
+      const dt = toDateObj(day, month, year);
+      const l = convertSolar2Lunar(day, month, year);
+      document.getElementById('calSelSolar').textContent = `${WEEKDAYS[dt.getDay()]}, ${pad2(day)}/${pad2(month)}/${year}`;
+      document.getElementById('calSelLunar').textContent = `🌙 Âm lịch: ${pad2(l.day)}/${pad2(l.month)}${l.leap ? ' (Nhuận)' : ''} năm ${getYearCanChi(l.year)}`;
+
+      const list = events.filter((ev) => doesEventOccurOn(ev, day, month, year));
+      const box = document.getElementById('calSelEvents');
+      if (!list.length) {
+        box.innerHTML = `<p class="text-xs text-slate-500">Không có sự kiện nào trong ngày này.</p>`;
+        return;
+      }
+      box.innerHTML = list.map((ev) => {
+        const g = getGroup(ev.groupId);
+        return `
+          <div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2" style="border-left: 3px solid ${g.color};">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${escapeHtml(g.icon)} ${escapeHtml(ev.title)}</div>
+              <div class="text-[11px] text-slate-400">${REPEAT_LABELS[ev.repeat]} ${ev.time ? '• ' + escapeHtml(ev.time) : ''}</div>
+            </div>
+            <button type="button" onclick="openEventModal('${ev.id}')" class="text-xs text-emerald-400 font-bold shrink-0 cursor-pointer">Sửa</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderHeaderHero();
+      renderGroupFilters();
+      renderListView();
+      if (currentView === 'calendar') renderCalendar();
+    }
+
+    // =========================================================================
+    // 5. FORM THÊM / SỬA SỰ KIỆN & QUẢN LÝ NHÓM
+    // =========================================================================
+    function initDateDropdowns() {
+      const daySel = document.getElementById('evDay');
+      const monthSel = document.getElementById('evMonth');
+      daySel.innerHTML = Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${pad2(i + 1)}</option>`).join('');
+      monthSel.innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">Tháng ${i + 1}</option>`).join('');
+    }
+
+    function setFormCalendar(cal) {
+      formCalendar = cal;
+      const activeCls = 'py-2 rounded-lg text-xs font-extrabold bg-emerald-500 text-slate-950 cursor-pointer';
+      const idleCls = 'py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white cursor-pointer';
+      document.getElementById('btnCalSolar').className = cal === 'solar' ? activeCls : idleCls;
+      document.getElementById('btnCalLunar').className = cal === 'lunar' ? activeCls : idleCls;
+      document.getElementById('leapMonthWrap').classList.toggle('hidden', cal !== 'lunar');
+      updateDatePreview();
+    }
+
+    function updateDatePreview() {
+      const d = Number(document.getElementById('evDay').value) || 1;
+      const m = Number(document.getElementById('evMonth').value) || 1;
+      const y = Number(document.getElementById('evYear').value) || new Date().getFullYear();
+      const leap = document.getElementById('evLeap').checked ? 1 : 0;
+      const box = document.getElementById('dateConvertPreview');
+
+      if (formCalendar === 'solar') {
+        const clamped = Math.min(d, daysInSolarMonth(m, y));
+        const l = convertSolar2Lunar(clamped, m, y);
+        box.textContent = `🌙 Quy đổi Âm lịch: ${pad2(l.day)}/${pad2(l.month)}${l.leap ? ' (Nhuận)' : ''}/${l.year} (${getYearCanChi(l.year)})`;
+      } else {
+        const s = convertLunar2Solar(Math.min(d, 30), m, y, leap);
+        if (!s) {
+          box.textContent = `⚠️ Năm ${y} không có tháng ${m} nhuận — hãy bỏ tích tháng nhuận.`;
+        } else {
+          const note = s.clamped ? ` (tháng này thiếu, tự tính ngày ${s.maxDays} ÂL)` : '';
+          box.textContent = `☀️ Quy đổi Dương lịch: ${pad2(s.day)}/${pad2(s.month)}/${s.year}${note}`;
+        }
+      }
+    }
+
+    function toggleRepeatHint() {
+      const rep = document.getElementById('evRepeat').value;
+      document.getElementById('onceDeleteHint').classList.toggle('hidden', rep !== 'once');
+    }
+
+    function populateGroupSelect(selectedId) {
+      document.getElementById('evGroup').innerHTML = groups.map((g) =>
+        `<option value="${g.id}" ${g.id === selectedId ? 'selected' : ''}>${escapeHtml(g.icon)} ${escapeHtml(g.name)}</option>`
+      ).join('');
+    }
+
+    function openEventModal(editId = null, presetSolar = null) {
+      const t = presetSolar || getTodayObj();
+      if (editId) {
+        const ev = events.find((x) => x.id === editId);
+        if (!ev) return;
+        document.getElementById('eventModalTitle').textContent = 'Chỉnh sửa lịch nhắc';
+        document.getElementById('evId').value = ev.id;
+        document.getElementById('evTitle').value = ev.title;
+        document.getElementById('evDay').value = ev.day;
+        document.getElementById('evMonth').value = ev.month;
+        document.getElementById('evYear').value = ev.year;
+        document.getElementById('evLeap').checked = !!ev.leap;
+        document.getElementById('evRepeat').value = ev.repeat;
+        document.getElementById('evRemindBefore').value = String(ev.remindBefore || 0);
+        document.getElementById('evTime').value = ev.time || '08:00';
+        document.getElementById('evNote').value = ev.note || '';
+        populateGroupSelect(ev.groupId);
+        setFormCalendar(ev.calendar || 'solar');
+      } else {
+        document.getElementById('eventModalTitle').textContent = 'Thêm lịch nhắc mới';
+        document.getElementById('evId').value = '';
+        document.getElementById('evTitle').value = '';
+        document.getElementById('evDay').value = t.day;
+        document.getElementById('evMonth').value = t.month;
+        document.getElementById('evYear').value = t.year;
+        document.getElementById('evLeap').checked = false;
+        document.getElementById('evRepeat').value = 'once';
+        document.getElementById('evRemindBefore').value = '1';
+        document.getElementById('evTime').value = '08:00';
+        document.getElementById('evNote').value = '';
+        populateGroupSelect(activeGroupFilter !== 'ALL' ? activeGroupFilter : groups[0]?.id);
+        setFormCalendar('solar');
+      }
+      toggleRepeatHint();
+      document.getElementById('eventModal').classList.remove('hidden');
+    }
+
+    function openEventModalForSelectedDay() {
+      openEventModal(null, selectedCalDate);
+    }
+
+    function closeEventModal() {
+      document.getElementById('eventModal').classList.add('hidden');
+    }
+
+    function saveEvent() {
+      const title = document.getElementById('evTitle').value.trim();
+      if (!title) { alert('Vui lòng nhập nội dung sự kiện.'); return; }
+      const id = document.getElementById('evId').value || ('ev_' + Date.now() + Math.random().toString(36).slice(2, 6));
+      let day = Number(document.getElementById('evDay').value) || 1;
+      const month = Number(document.getElementById('evMonth').value) || 1;
+      const year = Number(document.getElementById('evYear').value) || new Date().getFullYear();
+      if (formCalendar === 'lunar' && day > 30) day = 30;
+
+      const payload = {
+        id,
+        title,
+        calendar: formCalendar,
+        day,
+        month,
+        year,
+        leap: formCalendar === 'lunar' ? document.getElementById('evLeap').checked : false,
+        repeat: document.getElementById('evRepeat').value,
+        remindBefore: Number(document.getElementById('evRemindBefore').value) || 0,
+        groupId: document.getElementById('evGroup').value,
+        time: document.getElementById('evTime').value || '08:00',
+        note: document.getElementById('evNote').value.trim(),
+      };
+
+      const idx = events.findIndex((x) => x.id === id);
+      if (idx >= 0) events[idx] = payload;
+      else events.push(payload);
+
+      persistData();
+      closeEventModal();
+      cleanupExpiredEvents();
+      renderAll();
+      checkAndNotifyDueEvents();
+      showToast('✅ Đã lưu lịch nhắc thành công!');
+    }
+
+    function deleteEvent(id) {
+      if (!confirm('Xóa lịch nhắc này?')) return;
+      events = events.filter((x) => x.id !== id);
+      persistData();
+      renderAll();
+    }
+
+    // --- Quản lý nhóm ---
+    function openGroupModal() {
+      renderGroupManageList();
+      document.getElementById('groupModal').classList.remove('hidden');
+    }
+    function closeGroupModal() { document.getElementById('groupModal').classList.add('hidden'); }
+
+    function renderGroupManageList() {
+      document.getElementById('groupManageList').innerHTML = groups.map((g) => `
+        <div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full" style="background:${g.color}"></span>
+            <span class="text-sm font-bold text-white">${escapeHtml(g.icon)} ${escapeHtml(g.name)}</span>
+          </div>
+          ${groups.length > 1 ? `<button type="button" onclick="deleteGroup('${g.id}')" class="text-xs text-rose-400 hover:text-rose-300 font-bold cursor-pointer">Xóa</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function addNewGroup() {
+      const name = document.getElementById('newGroupName').value.trim();
+      const icon = document.getElementById('newGroupIcon').value.trim() || '⭐';
+      const color = document.getElementById('newGroupColor').value || '#10b981';
+      if (!name) return;
+      const id = 'grp_' + Date.now();
+      groups.push({ id, name, icon, color });
+      document.getElementById('newGroupName').value = '';
+      persistData();
+      renderGroupManageList();
+      populateGroupSelect(id);
+      renderGroupFilters();
+    }
+
+    function deleteGroup(id) {
+      if (groups.length <= 1) return;
+      groups = groups.filter((g) => g.id !== id);
+      if (activeGroupFilter === id) activeGroupFilter = 'ALL';
+      persistData();
+      renderGroupManageList();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 6. THÔNG BÁO CHUẨN APP (SERVICE WORKER), XUẤT .ICS, CHIA SẺ & SAO LƯU
+    // =========================================================================
+    function openSettingsModal() {
+      updateNotifBadge();
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+    function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
+
+    function updateNotifBadge() {
+      const badge = document.getElementById('notifStatusBadge');
+      const dot = document.getElementById('notifDot');
+      if (!('Notification' in window)) {
+        badge.textContent = 'Không hỗ trợ';
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-bold';
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        badge.textContent = 'Đã bật';
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold';
+        dot.classList.remove('hidden');
+      } else if (Notification.permission === 'denied') {
+        badge.textContent = 'Đang bị chặn';
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-bold';
+        dot.classList.add('hidden');
+      } else {
+        badge.textContent = 'Chưa bật';
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold';
+        dot.classList.add('hidden');
+      }
+    }
+
+    async function requestNotifPermission() {
+      if (!('Notification' in window)) {
+        alert('Trình duyệt hiện tại chưa hỗ trợ thông báo. Trên iPhone hãy bấm "Thêm vào Màn hình chính" trước.');
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      updateNotifBadge();
+      if (perm === 'granted') {
+        showAppNotification('🔔 Đã bật thông báo thành công!', 'Lịch Nhắc Âm Dương sẽ báo khi có sinh nhật, đám giỗ hoặc lịch hẹn sắp tới.');
+        checkAndNotifyDueEvents();
+      } else {
+        alert('Bạn cần cho phép quyền Thông báo trong Cài đặt trình duyệt để nhận nhắc nhở.');
+      }
+    }
+
+    async function showAppNotification(title, body) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      try {
+        const reg = await navigator.serviceWorker?.ready;
+        if (reg && reg.showNotification) {
+          await reg.showNotification(title, {
+            body,
+            icon: '/wedmaomao.jpg',
+            badge: '/wedmaomao.jpg',
+            vibrate: [150, 80, 150],
+            tag: 'lichnhac-' + Date.now(),
+          });
+          return;
+        }
+      } catch (_) {}
+      new Notification(title, { body, icon: '/wedmaomao.jpg' });
+    }
+
+    function sendTestNotification() {
+      if (!('Notification' in window) || Notification.permission !== 'granted') {
+        requestNotifPermission();
+        return;
+      }
+      showAppNotification('🎂 Nhắc lịch mẫu', 'Thông báo kiểu App đã hoạt động bình thường trên máy của bạn!');
+    }
+
+    function checkAndNotifyDueEvents() {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const t = getTodayObj();
+      const todayKey = `${t.year}-${pad2(t.month)}-${pad2(t.day)}`;
+      const todayDate = toDateObj(t.day, t.month, t.year);
+      let notifiedMap = {};
+      try { notifiedMap = JSON.parse(localStorage.getItem(KEY_NOTIFIED) || '{}'); } catch (_) {}
+      if (notifiedMap.date !== todayKey) notifiedMap = { date: todayKey, ids: [] };
+
+      events.forEach((ev) => {
+        if (notifiedMap.ids.includes(ev.id)) return;
+        const occ = getNextOccurrence(ev, todayDate);
+        if (occ.expired) return;
+        const remindDays = Number(ev.remindBefore) || 0;
+        if (occ.daysLeft === 0 || occ.daysLeft <= remindDays) {
+          const g = getGroup(ev.groupId);
+          const when = occ.daysLeft === 0 ? 'Hôm nay' : (occ.daysLeft === 1 ? 'Ngày mai' : `Còn ${occ.daysLeft} ngày`);
+          showAppNotification(`${g.icon} ${when}: ${ev.title}`, ev.note || `Nhóm ${g.name} • Lúc ${ev.time || '08:00'}`);
+          notifiedMap.ids.push(ev.id);
+        }
+      });
+      localStorage.setItem(KEY_NOTIFIED, JSON.stringify(notifiedMap));
+    }
+
+    function downloadICS(id) {
+      const ev = events.find((x) => x.id === id);
+      if (!ev) return;
+      const t = getTodayObj();
+      const occ = getNextOccurrence(ev, toDateObj(t.day, t.month, t.year));
+      if (occ.expired) return;
+      const d = occ.date;
+      const [hh, mm] = (ev.time || '08:00').split(':').map((n) => pad2(Number(n) || 0));
+      const dtStart = `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${hh}${mm}00`;
+      const endH = pad2((Number(hh) + 1) % 24);
+      const dtEnd = `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${endH}${mm}00`;
+
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//LichNhacAmDuong//VN',
+        'BEGIN:VEVENT',
+        `UID:${ev.id}@lichnhac`,
+        `DTSTART:${dtStart}`,
+        `DTEND:${dtEnd}`,
+        `SUMMARY:${ev.title}`,
+        `DESCRIPTION:${(ev.note || '').replace(/\n/g, '\\n')}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-PT15M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${ev.title}`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR',
+      ].join('\r\n');
+
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `lich-nhac-${ev.id}.ics`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function shareApp() {
+      const shareData = {
+        title: 'Lịch Nhắc Âm Dương',
+        text: 'App nhắc sinh nhật, đám giỗ, công việc Âm lịch & Dương lịch miễn phí nè:',
+        url: window.location.origin,
+      };
+      if (navigator.share) {
+        try { await navigator.share(shareData); return; } catch (_) {}
+      }
+      await navigator.clipboard?.writeText(window.location.origin);
+      showToast('🔗 Đã sao chép đường link trang web để gửi cho bạn bè!');
+    }
+
+    function exportBackup() {
+      const data = JSON.stringify({ groups, events, exportedAt: new Date().toISOString() }, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sao-luu-lich-nhac-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(evt) {
+      const file = evt.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.groups) && parsed.groups.length) groups = parsed.groups;
+          if (Array.isArray(parsed.events)) events = parsed.events;
+          persistData();
+          cleanupExpiredEvents();
+          renderAll();
+          closeSettingsModal();
+          showToast('✅ Đã khôi phục dữ liệu sao lưu thành công!');
+        } catch (_) {
+          alert('File sao lưu không đúng định dạng.');
+        }
+      };
+      reader.readAsText(file);
+      evt.target.value = '';
+    }
+
+    function showToast(msg) {
+      document.getElementById('toastText').textContent = msg;
+      document.getElementById('toastBanner').classList.remove('hidden');
+    }
+    function hideToast() { document.getElementById('toastBanner').classList.add('hidden'); }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('btnInstallApp').classList.remove('hidden');
+    });
+
+    async function triggerInstallPwa() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('btnInstallApp').classList.add('hidden');
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').then(() => checkAndNotifyDueEvents()).catch(() => {});
+      });
+    }
+
+    // Khởi chạy
+    initDateDropdowns();
+    loadData();
+    cleanupExpiredEvents();
+    updateNotifBadge();
+    renderAll();
+    setInterval(() => { cleanupExpiredEvents(); checkAndNotifyDueEvents(); }, 60000);
+  </script>
+</body>
+</html>

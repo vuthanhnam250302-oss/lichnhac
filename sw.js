@@ -1,5 +1,5 @@
 const CACHE_NAME = 'lichnhac-pwa-v1';
-const ASSETS = ['/', '/index.html', '/manifest.json', '/wedmaomao.jpg'];
+const ASSETS = ['/', '/index.html', '/manifest.json', '/uauaua.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

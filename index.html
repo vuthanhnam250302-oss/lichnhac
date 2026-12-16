@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Lịch Nhắc • Âm Dương Lịch</title>
   <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" type="image/jpeg" href="/wedmaomao.jpg" />
-  <link rel="apple-touch-icon" href="/wedmaomao.jpg" />
+  <link rel="icon" type="image/png" href="/uauaua.png" />
+  <link rel="apple-touch-icon" href="/uauaua.png" />
   <meta name="theme-color" content="#0b1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -37,7 +37,7 @@
   <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-[#0b1120]/95 backdrop-blur-md">
     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
-        <img src="/wedmaomao.jpg" alt="Lịch Nhắc"
+        <img src="/uauaua.png" alt="Lịch Nhắc"
           class="w-10 h-10 rounded-xl object-cover border border-emerald-500/50 bg-white shrink-0 shadow-md" />
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-black tracking-tight text-white truncate">Lịch Nhắc Âm Dương</h1>
@@ -1175,15 +1175,15 @@
         if (reg && reg.showNotification) {
           await reg.showNotification(title, {
             body,
-            icon: '/wedmaomao.jpg',
-            badge: '/wedmaomao.jpg',
+            icon: '/uauaua.png',
+            badge: '/uauaua.png',
             vibrate: [150, 80, 150],
             tag: 'lichnhac-' + Date.now(),
           });
           return;
         }
       } catch (_) {}
-      new Notification(title, { body, icon: '/wedmaomao.jpg' });
+      new Notification(title, { body, icon: '/uauaua.png' });
     }
 
     function sendTestNotification() {

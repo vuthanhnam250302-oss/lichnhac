@@ -1,7 +1,16 @@
 {
   "name": "lichnhac",
+  "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "."
-  }
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "kv_namespaces": [
+    {
+      "binding": "LICHNHAC_KV",
+      "id": "2b9ca8d0074b43f7838dcb23375523c7"
+    }
+  ]
 }

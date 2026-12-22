@@ -38,22 +38,22 @@
     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
         <img src="/uauaua.png" alt="Lịch Nhắc"
-          class="w-10 h-10 rounded-xl object-cover border border-emerald-500/50 bg-white shrink-0 shadow-md" />
+          class="w-10 h-10 rounded-xl object-cover border border-[#F8D5D8]/60 bg-white shrink-0 shadow-md" />
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-black tracking-tight text-white truncate">Lịch Nhắc Âm Dương</h1>
-          <p id="headerTodayStr" class="text-[11px] sm:text-xs text-emerald-400 font-semibold truncate">Đang tải ngày hôm nay...</p>
+          <p id="headerTodayStr" class="text-[11px] sm:text-xs text-[#F8D5D8] font-semibold truncate">Đang tải ngày hôm nay...</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="btnInstallApp" type="button" onclick="triggerInstallPwa()"
-          class="hidden px-2.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-bold cursor-pointer">
+          class="hidden px-2.5 py-2 rounded-xl bg-[#F8D5D8]/15 hover:bg-[#F8D5D8]/25 text-[#F8D5D8] border border-[#F8D5D8]/45 text-xs font-bold cursor-pointer">
           📲 Cài App
         </button>
         <button id="btnNotif" type="button" onclick="openSettingsModal()" title="Thông báo & Sao lưu"
           class="w-10 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-base cursor-pointer relative">
           🔔
-          <span id="notifDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="notifDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#F8D5D8]"></span>
         </button>
         <button type="button" onclick="shareApp()" title="Chia sẻ cho bạn bè"
           class="w-10 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-base cursor-pointer">
@@ -65,13 +65,13 @@
 
   <main class="max-w-3xl mx-auto px-4 py-4 space-y-4">
     <!-- Toast thông báo tự động dọn dẹp / trạng thái -->
-    <div id="toastBanner" class="hidden rounded-xl bg-emerald-500/15 border border-emerald-500/40 px-3.5 py-2.5 text-xs text-emerald-200 flex items-center justify-between gap-2">
+    <div id="toastBanner" class="hidden rounded-xl bg-[#F8D5D8]/15 border border-[#F8D5D8]/45 px-3.5 py-2.5 text-xs text-[#FCE8EA] flex items-center justify-between gap-2">
       <span id="toastText"></span>
-      <button type="button" onclick="hideToast()" class="text-emerald-300 hover:text-white font-bold px-1">✕</button>
+      <button type="button" onclick="hideToast()" class="text-[#F8D5D8] hover:text-white font-bold px-1">✕</button>
     </div>
 
     <!-- Thẻ Hôm nay (Dương & Âm lịch) -->
-    <section class="pro-card rounded-2xl p-4 border-t-2 border-t-emerald-500">
+    <section class="pro-card rounded-2xl p-4 border-t-2 border-t-[#F8D5D8]">
       <div class="flex items-center justify-between gap-3">
         <div>
           <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Hôm nay</span>
@@ -80,7 +80,7 @@
         </div>
         <div class="text-right shrink-0">
           <div class="text-[11px] text-slate-400">Sắp tới (7 ngày)</div>
-          <div id="upcomingCountBadge" class="text-2xl font-black text-emerald-400 mt-0.5">0</div>
+          <div id="upcomingCountBadge" class="text-2xl font-black text-[#F8D5D8] mt-0.5">0</div>
           <div class="text-[11px] text-slate-500">sự kiện</div>
         </div>
       </div>
@@ -90,7 +90,7 @@
     <section class="flex flex-col sm:flex-row gap-2.5">
       <div class="grid grid-cols-2 rounded-xl bg-slate-950 p-1 border border-slate-800 text-xs shrink-0 sm:w-56">
         <button id="tabList" type="button" onclick="switchView('list')"
-          class="py-2 rounded-lg font-extrabold bg-emerald-500 text-slate-950 transition cursor-pointer">
+          class="py-2 rounded-lg font-extrabold bg-[#F8D5D8] text-slate-950 transition cursor-pointer">
           📋 Danh sách
         </button>
         <button id="tabCalendar" type="button" onclick="switchView('calendar')"
@@ -101,7 +101,7 @@
       <div class="relative flex-1">
         <input id="searchInput" type="text" placeholder="Tìm sinh nhật, đám giỗ, ghi chú..."
           oninput="renderAll()"
-          class="w-full h-10 pl-3.5 pr-9 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none" />
+          class="w-full h-10 pl-3.5 pr-9 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:border-[#F8D5D8] focus:outline-none" />
         <span class="absolute right-3 top-2.5 text-slate-500 text-sm">🔍</span>
       </div>
     </section>
@@ -119,7 +119,7 @@
           <button type="button" onclick="changeCalMonth(-1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">‹</button>
           <div class="text-center">
             <h2 id="calMonthTitle" class="text-base font-black text-white">--</h2>
-            <button type="button" onclick="jumpCalToday()" class="text-[11px] text-emerald-400 font-semibold hover:underline cursor-pointer">Về hôm nay</button>
+            <button type="button" onclick="jumpCalToday()" class="text-[11px] text-[#F8D5D8] font-semibold hover:underline cursor-pointer">Về hôm nay</button>
           </div>
           <button type="button" onclick="changeCalMonth(1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">›</button>
         </div>
@@ -138,7 +138,7 @@
             <p id="calSelLunar" class="text-xs text-amber-300 font-medium">--</p>
           </div>
           <button type="button" onclick="openEventModalForSelectedDay()"
-            class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+            class="px-3 py-1.5 rounded-xl bg-[#F8D5D8] hover:bg-[#F3C0C6] text-slate-950 text-xs font-extrabold cursor-pointer">
             + Thêm ngày này
           </button>
         </div>
@@ -149,7 +149,7 @@
 
   <!-- Nút Thêm sự kiện nổi (FAB) -->
   <button type="button" onclick="openEventModal()"
-    class="fixed right-5 bottom-6 z-40 h-14 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-sm shadow-xl shadow-emerald-950/80 flex items-center gap-2 cursor-pointer">
+    class="fixed right-5 bottom-6 z-40 h-14 px-5 rounded-2xl bg-[#F8D5D8] hover:bg-[#F3C0C6] active:scale-95 text-slate-950 font-black text-sm shadow-xl shadow-[#F8D5D8]/20 flex items-center gap-2 cursor-pointer">
     <span class="text-xl leading-none">+</span> Thêm lịch nhắc
   </button>
 
@@ -167,7 +167,7 @@
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1">Nội dung / Tên sự kiện *</label>
           <input id="evTitle" type="text" placeholder="VD: Sinh nhật Mẹ, Đám giỗ Ông nội, Đi Đà Lạt..."
-            class="w-full h-11 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold focus:border-emerald-500 focus:outline-none" />
+            class="w-full h-11 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold focus:border-[#F8D5D8] focus:outline-none" />
         </div>
 
         <!-- Chọn loại lịch: Dương / Âm -->
@@ -175,7 +175,7 @@
           <label class="block text-xs font-bold text-slate-300 mb-1.5">Loại lịch</label>
           <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-950 p-1 border border-slate-800">
             <button id="btnCalSolar" type="button" onclick="setFormCalendar('solar')"
-              class="py-2 rounded-lg text-xs font-extrabold bg-emerald-500 text-slate-950 cursor-pointer">
+              class="py-2 rounded-lg text-xs font-extrabold bg-[#F8D5D8] text-slate-950 cursor-pointer">
               ☀️ Dương lịch
             </button>
             <button id="btnCalLunar" type="button" onclick="setFormCalendar('lunar')"
@@ -205,7 +205,7 @@
         </div>
 
         <div id="leapMonthWrap" class="hidden flex items-center gap-2">
-          <input id="evLeap" type="checkbox" onchange="updateDatePreview()" class="w-4 h-4 accent-emerald-500 rounded" />
+          <input id="evLeap" type="checkbox" onchange="updateDatePreview()" class="w-4 h-4 accent-[#F8D5D8] rounded" />
           <label for="evLeap" class="text-xs text-slate-300">Đây là tháng nhuận (Âm lịch)</label>
         </div>
 
@@ -248,7 +248,7 @@
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="text-xs font-bold text-slate-300">Nhóm</label>
-              <button type="button" onclick="openGroupModal()" class="text-[11px] text-emerald-400 font-bold hover:underline cursor-pointer">+ Tạo nhóm</button>
+              <button type="button" onclick="openGroupModal()" class="text-[11px] text-[#F8D5D8] font-bold hover:underline cursor-pointer">+ Tạo nhóm</button>
             </div>
             <select id="evGroup"
               class="w-full h-11 px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs sm:text-sm font-semibold"></select>
@@ -263,13 +263,13 @@
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1">Ghi chú thêm</label>
           <textarea id="evNote" rows="2" placeholder="VD: Chuẩn bị quà, mua trái cây cúng, đặt vé..."
-            class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-emerald-500 focus:outline-none"></textarea>
+            class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-[#F8D5D8] focus:outline-none"></textarea>
         </div>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-800">
         <button type="button" onclick="closeEventModal()" class="h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold cursor-pointer">Hủy</button>
-        <button type="button" onclick="saveEvent()" class="h-11 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black cursor-pointer">Lưu lịch nhắc</button>
+        <button type="button" onclick="saveEvent()" class="h-11 rounded-xl bg-[#F8D5D8] hover:bg-[#F3C0C6] text-slate-950 text-sm font-black cursor-pointer">Lưu lịch nhắc</button>
       </div>
     </div>
   </div>
@@ -287,10 +287,10 @@
           class="col-span-2 h-10 text-center rounded-xl bg-slate-950 border border-slate-700 text-base" />
         <input id="newGroupName" type="text" placeholder="Tên nhóm mới (VD: Học tập)"
           class="col-span-6 h-10 px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm" />
-        <input id="newGroupColor" type="color" value="#10b981"
+        <input id="newGroupColor" type="color" value="#f8d5d8"
           class="col-span-2 h-10 w-full p-1 rounded-xl bg-slate-950 border border-slate-700 cursor-pointer" />
         <button type="button" onclick="addNewGroup()"
-          class="col-span-2 h-10 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer">+</button>
+          class="col-span-2 h-10 rounded-xl bg-[#F8D5D8] hover:bg-[#F3C0C6] text-slate-950 font-black text-sm cursor-pointer">+</button>
       </div>
 
       <div id="groupManageList" class="space-y-2"></div>
@@ -315,7 +315,7 @@
         </p>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="requestNotifPermission()"
-            class="h-10 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black cursor-pointer">
+            class="h-10 rounded-xl bg-[#F8D5D8] hover:bg-[#F3C0C6] text-slate-950 text-xs font-black cursor-pointer">
             Bật thông báo
           </button>
           <button type="button" onclick="sendTestNotification()"
@@ -510,7 +510,7 @@
       { id: 'birthday', name: 'Sinh nhật', icon: '🎂', color: '#ec4899' },
       { id: 'memorial', name: 'Đám giỗ', icon: '🕯️', color: '#f59e0b' },
       { id: 'work', name: 'Công việc', icon: '💼', color: '#3b82f6' },
-      { id: 'hangout', name: 'Đi chơi', icon: '☕', color: '#10b981' },
+      { id: 'hangout', name: 'Đi chơi', icon: '☕', color: '#f4acb7' },
       { id: 'travel', name: 'Du lịch', icon: '✈️', color: '#06b6d4' },
       { id: 'other', name: 'Khác', icon: '📌', color: '#8b5cf6' },
     ];
@@ -717,7 +717,7 @@
     function renderGroupFilters() {
       const bar = document.getElementById('groupFilterBar');
       const chips = [
-        { id: 'ALL', icon: '✨', name: 'Tất cả', color: '#10b981' },
+        { id: 'ALL', icon: '✨', name: 'Tất cả', color: '#f8d5d8' },
         ...groups,
       ];
       bar.innerHTML = chips.map((g) => {
@@ -787,7 +787,7 @@
           badgeTxt = 'NGÀY MAI';
           badgeCls = 'bg-amber-500/20 text-amber-300 border-amber-500/50';
         } else if (occ.daysLeft <= (Number(ev.remindBefore) || 0) || occ.daysLeft <= 3) {
-          badgeCls = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+          badgeCls = 'bg-[#F8D5D8]/20 text-[#F8D5D8] border-[#F8D5D8]/45';
         }
 
         const calTag = ev.calendar === 'lunar'
@@ -836,7 +836,7 @@
     // --- Chế độ Lịch tháng Âm - Dương ---
     function switchView(v) {
       currentView = v;
-      const activeCls = 'py-2 rounded-lg font-extrabold bg-emerald-500 text-slate-950 transition cursor-pointer';
+      const activeCls = 'py-2 rounded-lg font-extrabold bg-[#F8D5D8] text-slate-950 transition cursor-pointer';
       const idleCls = 'py-2 rounded-lg font-semibold text-slate-300 hover:text-white transition cursor-pointer';
       document.getElementById('tabList').className = v === 'list' ? activeCls : idleCls;
       document.getElementById('tabCalendar').className = v === 'calendar' ? activeCls : idleCls;
@@ -883,7 +883,7 @@
         ).join('');
 
         let cellCls = 'border-slate-800/80 bg-slate-950/60 hover:bg-slate-800/80';
-        if (isSel) cellCls = 'border-emerald-400 bg-emerald-500/20';
+        if (isSel) cellCls = 'border-[#F8D5D8] bg-[#F8D5D8]/20';
         else if (isToday) cellCls = 'border-sky-400/70 bg-sky-500/10';
 
         html += `
@@ -925,7 +925,7 @@
               <div class="text-xs font-bold text-white truncate">${escapeHtml(g.icon)} ${escapeHtml(ev.title)}</div>
               <div class="text-[11px] text-slate-400">${REPEAT_LABELS[ev.repeat]} ${ev.time ? '• ' + escapeHtml(ev.time) : ''}</div>
             </div>
-            <button type="button" onclick="openEventModal('${ev.id}')" class="text-xs text-emerald-400 font-bold shrink-0 cursor-pointer">Sửa</button>
+            <button type="button" onclick="openEventModal('${ev.id}')" class="text-xs text-[#F8D5D8] font-bold shrink-0 cursor-pointer">Sửa</button>
           </div>
         `;
       }).join('');
@@ -950,7 +950,7 @@
 
     function setFormCalendar(cal) {
       formCalendar = cal;
-      const activeCls = 'py-2 rounded-lg text-xs font-extrabold bg-emerald-500 text-slate-950 cursor-pointer';
+      const activeCls = 'py-2 rounded-lg text-xs font-extrabold bg-[#F8D5D8] text-slate-950 cursor-pointer';
       const idleCls = 'py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white cursor-pointer';
       document.getElementById('btnCalSolar').className = cal === 'solar' ? activeCls : idleCls;
       document.getElementById('btnCalLunar').className = cal === 'lunar' ? activeCls : idleCls;
@@ -1101,7 +1101,7 @@
     function addNewGroup() {
       const name = document.getElementById('newGroupName').value.trim();
       const icon = document.getElementById('newGroupIcon').value.trim() || '⭐';
-      const color = document.getElementById('newGroupColor').value || '#10b981';
+      const color = document.getElementById('newGroupColor').value || '#f8d5d8';
       if (!name) return;
       const id = 'grp_' + Date.now();
       groups.push({ id, name, icon, color });
@@ -1140,7 +1140,7 @@
       }
       if (Notification.permission === 'granted') {
         badge.textContent = 'Đã bật';
-        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold';
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-[#F8D5D8]/20 text-[#F8D5D8] font-bold';
         dot.classList.remove('hidden');
       } else if (Notification.permission === 'denied') {
         badge.textContent = 'Đang bị chặn';

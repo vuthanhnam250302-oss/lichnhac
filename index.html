@@ -33,125 +33,156 @@
 </head>
 <body class="min-h-screen antialiased pb-24">
 
-  <!-- Header -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-[#0b1120]/95 backdrop-blur-md">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-3 min-w-0">
-        <img src="/uauaua.png" alt="Lịch Nhắc"
-          class="w-10 h-10 rounded-xl object-cover border border-[#DFA3CF]/60 bg-white shrink-0 shadow-md" />
-        <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-black tracking-tight text-white truncate">Lịch Nhắc Âm Dương</h1>
-          <p id="headerTodayStr" class="text-[11px] sm:text-xs text-[#DFA3CF] font-semibold truncate">Đang tải ngày hôm nay...</p>
-        </div>
+  <!-- Màn hình đăng nhập (tự bật khi đã đặt WEB_PASSWORD trên Cloudflare) -->
+  <div id="loginOverlay" class="fixed inset-0 z-[100] hidden bg-[#0b1120] flex items-center justify-center p-5">
+    <div class="pro-card rounded-3xl max-w-sm w-full p-6 space-y-5 text-center border-t-2 border-t-[#DFA3CF]">
+      <img src="/uauaua.png" alt="Lịch Nhắc"
+        class="w-20 h-20 mx-auto rounded-2xl object-cover border-2 border-[#DFA3CF]/70 bg-white shadow-lg" />
+      <div class="space-y-1">
+        <h2 class="text-xl font-black text-white">Lịch Nhắc Âm Dương</h2>
+        <p class="text-xs text-slate-400">Nhập mật khẩu cá nhân để mở khóa &amp; đồng bộ đám mây</p>
       </div>
-
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btnInstallApp" type="button" onclick="triggerInstallPwa()"
-          class="hidden px-2.5 py-2 rounded-xl bg-[#DFA3CF]/15 hover:bg-[#DFA3CF]/25 text-[#DFA3CF] border border-[#DFA3CF]/45 text-xs font-bold cursor-pointer">
-          📲 Cài App
+      <form onsubmit="submitLogin(event)" class="space-y-3 text-left">
+        <input id="loginPassInput" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu..."
+          class="w-full h-12 px-4 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold focus:border-[#DFA3CF] focus:outline-none" />
+        <p id="loginError" class="hidden text-xs text-rose-400 font-semibold"></p>
+        <button id="loginSubmitBtn" type="submit"
+          class="w-full h-12 rounded-xl bg-[#DFA3CF] hover:bg-[#D18BBE] active:scale-[0.99] text-slate-950 font-black text-sm cursor-pointer transition">
+          Mở khóa ứng dụng
         </button>
-        <button id="btnNotif" type="button" onclick="openSettingsModal()" title="Thông báo & Sao lưu"
-          class="w-10 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-base cursor-pointer relative">
-          🔔
-          <span id="notifDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#DFA3CF]"></span>
-        </button>
-        <button type="button" onclick="shareApp()" title="Chia sẻ cho bạn bè"
-          class="w-10 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-base cursor-pointer">
-          🔗
-        </button>
-      </div>
+      </form>
     </div>
-  </header>
+  </div>
 
-  <main class="max-w-3xl mx-auto px-4 py-4 space-y-4">
-    <!-- Toast thông báo tự động dọn dẹp / trạng thái -->
-    <div id="toastBanner" class="hidden rounded-xl bg-[#DFA3CF]/15 border border-[#DFA3CF]/45 px-3.5 py-2.5 text-xs text-[#F8E5F3] flex items-center justify-between gap-2">
-      <span id="toastText"></span>
-      <button type="button" onclick="hideToast()" class="text-[#DFA3CF] hover:text-white font-bold px-1">✕</button>
-    </div>
-
-    <!-- Thẻ Hôm nay (Dương & Âm lịch) -->
-    <section class="pro-card rounded-2xl p-4 border-t-2 border-t-[#DFA3CF]">
-      <div class="flex items-center justify-between gap-3">
-        <div>
-          <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Hôm nay</span>
-          <div id="heroSolar" class="text-xl sm:text-2xl font-black text-white mt-0.5">--</div>
-          <div id="heroLunar" class="text-xs sm:text-sm text-amber-300 font-semibold mt-1">--</div>
-        </div>
-        <div class="text-right shrink-0">
-          <div class="text-[11px] text-slate-400">Sắp tới (7 ngày)</div>
-          <div id="upcomingCountBadge" class="text-2xl font-black text-[#DFA3CF] mt-0.5">0</div>
-          <div class="text-[11px] text-slate-500">sự kiện</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Chuyển chế độ xem + Tìm kiếm -->
-    <section class="flex flex-col sm:flex-row gap-2.5">
-      <div class="grid grid-cols-2 rounded-xl bg-slate-950 p-1 border border-slate-800 text-xs shrink-0 sm:w-56">
-        <button id="tabList" type="button" onclick="switchView('list')"
-          class="py-2 rounded-lg font-extrabold bg-[#DFA3CF] text-slate-950 transition cursor-pointer">
-          📋 Danh sách
-        </button>
-        <button id="tabCalendar" type="button" onclick="switchView('calendar')"
-          class="py-2 rounded-lg font-semibold text-slate-300 hover:text-white transition cursor-pointer">
-          📅 Lịch tháng
-        </button>
-      </div>
-      <div class="relative flex-1">
-        <input id="searchInput" type="text" placeholder="Tìm sinh nhật, đám giỗ, ghi chú..."
-          oninput="renderAll()"
-          class="w-full h-10 pl-3.5 pr-9 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:border-[#DFA3CF] focus:outline-none" />
-        <span class="absolute right-3 top-2.5 text-slate-500 text-sm">🔍</span>
-      </div>
-    </section>
-
-    <!-- Thanh lọc theo Nhóm -->
-    <section class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="groupFilterBar"></section>
-
-    <!-- VIEW 1: Danh sách Đếm ngược -->
-    <section id="listView" class="space-y-3"></section>
-
-    <!-- VIEW 2: Lịch tháng Âm - Dương -->
-    <section id="calendarView" class="hidden space-y-4">
-      <div class="pro-card rounded-2xl p-3.5 sm:p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <button type="button" onclick="changeCalMonth(-1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">‹</button>
-          <div class="text-center">
-            <h2 id="calMonthTitle" class="text-base font-black text-white">--</h2>
-            <button type="button" onclick="jumpCalToday()" class="text-[11px] text-[#DFA3CF] font-semibold hover:underline cursor-pointer">Về hôm nay</button>
+  <!-- Toàn bộ ứng dụng chính -->
+  <div id="appShell" class="hidden">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-[#0b1120]/95 backdrop-blur-md">
+      <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="/uauaua.png" alt="Lịch Nhắc"
+            class="w-10 h-10 rounded-xl object-cover border border-[#DFA3CF]/60 bg-white shrink-0 shadow-md" />
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-black tracking-tight text-white truncate">Lịch Nhắc Âm Dương</h1>
+            <div class="flex items-center gap-2 text-[11px] sm:text-xs truncate">
+              <span id="headerTodayStr" class="text-[#DFA3CF] font-semibold truncate">Đang tải...</span>
+              <span class="text-slate-600">•</span>
+              <span class="inline-flex items-center gap-1 shrink-0">
+                <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                <span id="syncText" class="text-[11px] text-slate-400 font-medium">Đang đồng bộ...</span>
+              </span>
+            </div>
           </div>
-          <button type="button" onclick="changeCalMonth(1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">›</button>
         </div>
 
-        <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-400 border-b border-slate-800 pb-2">
-          <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div class="text-sky-400">T7</div><div class="text-rose-400">CN</div>
-        </div>
-        <div id="calGrid" class="grid grid-cols-7 gap-1"></div>
-      </div>
-
-      <!-- Chi tiết ngày đang chọn trên lịch -->
-      <div id="calSelectedPanel" class="pro-card rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h3 id="calSelSolar" class="text-sm font-black text-white">--</h3>
-            <p id="calSelLunar" class="text-xs text-amber-300 font-medium">--</p>
-          </div>
-          <button type="button" onclick="openEventModalForSelectedDay()"
-            class="px-3 py-1.5 rounded-xl bg-[#DFA3CF] hover:bg-[#D18BBE] text-slate-950 text-xs font-extrabold cursor-pointer">
-            + Thêm ngày này
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnInstallApp" type="button" onclick="triggerInstallPwa()"
+            class="hidden px-2.5 py-2 rounded-xl bg-[#DFA3CF]/15 hover:bg-[#DFA3CF]/25 text-[#DFA3CF] border border-[#DFA3CF]/45 text-xs font-bold cursor-pointer">
+            📲 Cài App
+          </button>
+          <button id="btnManualSync" type="button" onclick="manualSync()" title="Đồng bộ đám mây ngay"
+            class="w-10 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-base font-bold text-[#DFA3CF] cursor-pointer">
+            ↻
+          </button>
+          <button id="btnNotif" type="button" onclick="openSettingsModal()" title="Thông báo & Sao lưu"
+            class="w-10 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-base cursor-pointer relative">
+            🔔
+            <span id="notifDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#DFA3CF]"></span>
           </button>
         </div>
-        <div id="calSelEvents" class="space-y-2"></div>
       </div>
-    </section>
-  </main>
+    </header>
 
-  <!-- Nút Thêm sự kiện nổi (FAB) -->
-  <button type="button" onclick="openEventModal()"
-    class="fixed right-5 bottom-6 z-40 h-14 px-5 rounded-2xl bg-[#DFA3CF] hover:bg-[#D18BBE] active:scale-95 text-slate-950 font-black text-sm shadow-xl shadow-[#DFA3CF]/25 flex items-center gap-2 cursor-pointer">
-    <span class="text-xl leading-none">+</span> Thêm lịch nhắc
-  </button>
+    <main class="max-w-3xl mx-auto px-4 py-4 space-y-4">
+      <!-- Toast thông báo trạng thái -->
+      <div id="toastBanner" class="hidden rounded-xl bg-[#DFA3CF]/15 border border-[#DFA3CF]/45 px-3.5 py-2.5 text-xs text-[#F8E5F3] flex items-center justify-between gap-2">
+        <span id="toastText"></span>
+        <button type="button" onclick="hideToast()" class="text-[#DFA3CF] hover:text-white font-bold px-1">✕</button>
+      </div>
+
+      <!-- Thẻ Hôm nay (Dương & Âm lịch) -->
+      <section class="pro-card rounded-2xl p-4 border-t-2 border-t-[#DFA3CF]">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Hôm nay</span>
+            <div id="heroSolar" class="text-xl sm:text-2xl font-black text-white mt-0.5">--</div>
+            <div id="heroLunar" class="text-xs sm:text-sm text-amber-300 font-semibold mt-1">--</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-[11px] text-slate-400">Sắp tới (7 ngày)</div>
+            <div id="upcomingCountBadge" class="text-2xl font-black text-[#DFA3CF] mt-0.5">0</div>
+            <div class="text-[11px] text-slate-500">sự kiện</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chuyển chế độ xem + Tìm kiếm -->
+      <section class="flex flex-col sm:flex-row gap-2.5">
+        <div class="grid grid-cols-2 rounded-xl bg-slate-950 p-1 border border-slate-800 text-xs shrink-0 sm:w-56">
+          <button id="tabList" type="button" onclick="switchView('list')"
+            class="py-2 rounded-lg font-extrabold bg-[#DFA3CF] text-slate-950 transition cursor-pointer">
+            📋 Danh sách
+          </button>
+          <button id="tabCalendar" type="button" onclick="switchView('calendar')"
+            class="py-2 rounded-lg font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+            📅 Lịch tháng
+          </button>
+        </div>
+        <div class="relative flex-1">
+          <input id="searchInput" type="text" placeholder="Tìm sinh nhật, đám giỗ, ghi chú..."
+            oninput="renderAll()"
+            class="w-full h-10 pl-3.5 pr-9 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:border-[#DFA3CF] focus:outline-none" />
+          <span class="absolute right-3 top-2.5 text-slate-500 text-sm">🔍</span>
+        </div>
+      </section>
+
+      <!-- Thanh lọc theo Nhóm -->
+      <section class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="groupFilterBar"></section>
+
+      <!-- VIEW 1: Danh sách Đếm ngược -->
+      <section id="listView" class="space-y-3"></section>
+
+      <!-- VIEW 2: Lịch tháng Âm - Dương -->
+      <section id="calendarView" class="hidden space-y-4">
+        <div class="pro-card rounded-2xl p-3.5 sm:p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="changeCalMonth(-1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">‹</button>
+            <div class="text-center">
+              <h2 id="calMonthTitle" class="text-base font-black text-white">--</h2>
+              <button type="button" onclick="jumpCalToday()" class="text-[11px] text-[#DFA3CF] font-semibold hover:underline cursor-pointer">Về hôm nay</button>
+            </div>
+            <button type="button" onclick="changeCalMonth(1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">›</button>
+          </div>
+
+          <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-400 border-b border-slate-800 pb-2">
+            <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div class="text-sky-400">T7</div><div class="text-rose-400">CN</div>
+          </div>
+          <div id="calGrid" class="grid grid-cols-7 gap-1"></div>
+        </div>
+
+        <!-- Chi tiết ngày đang chọn trên lịch -->
+        <div id="calSelectedPanel" class="pro-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 id="calSelSolar" class="text-sm font-black text-white">--</h3>
+              <p id="calSelLunar" class="text-xs text-amber-300 font-medium">--</p>
+            </div>
+            <button type="button" onclick="openEventModalForSelectedDay()"
+              class="px-3 py-1.5 rounded-xl bg-[#DFA3CF] hover:bg-[#D18BBE] text-slate-950 text-xs font-extrabold cursor-pointer">
+              + Thêm ngày này
+            </button>
+          </div>
+          <div id="calSelEvents" class="space-y-2"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Nút Thêm sự kiện nổi (FAB) -->
+    <button type="button" onclick="openEventModal()"
+      class="fixed right-5 bottom-6 z-40 h-14 px-5 rounded-2xl bg-[#DFA3CF] hover:bg-[#D18BBE] active:scale-95 text-slate-950 font-black text-sm shadow-xl shadow-[#DFA3CF]/25 flex items-center gap-2 cursor-pointer">
+      <span class="text-xl leading-none">+</span> Thêm lịch nhắc
+    </button>
+  </div>
 
   <!-- MODAL 1: Thêm / Sửa sự kiện -->
   <div id="eventModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -297,14 +328,36 @@
     </div>
   </div>
 
-  <!-- MODAL 3: Thông báo App & Sao lưu dữ liệu -->
+  <!-- MODAL 3: Thông báo, Đồng bộ Đám mây & Sao lưu -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-[#111827] border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+    <div class="bg-[#111827] border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-black text-white">Thông báo App &amp; Dữ liệu</h3>
+        <h3 class="text-base font-black text-white">Thông báo &amp; Đồng bộ Đám mây</h3>
         <button type="button" onclick="closeSettingsModal()" class="text-slate-400 hover:text-white text-xl px-2 cursor-pointer">✕</button>
       </div>
 
+      <!-- Khung Đồng bộ Đám mây -->
+      <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-bold text-white">☁️ Đồng bộ PC ↔ Điện thoại</span>
+          <span id="cloudStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold">Đang kiểm tra...</span>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Mọi thay đổi đều tự lưu lên đám mây Cloudflare KV. Nếu đổi điện thoại hoặc mất máy, chỉ cần mở lại đúng link web là dữ liệu còn nguyên.
+        </p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="manualSync()"
+            class="h-10 rounded-xl bg-[#DFA3CF] hover:bg-[#D18BBE] text-slate-950 text-xs font-black cursor-pointer">
+            ↻ Kéo dữ liệu mới
+          </button>
+          <button type="button" onclick="forcePushCloud()"
+            class="h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 cursor-pointer">
+            ☁️ Đẩy máy này lên
+          </button>
+        </div>
+      </div>
+
+      <!-- Khung Thông báo -->
       <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-sm font-bold text-white">🔔 Thông báo trên điện thoại</span>
@@ -325,9 +378,10 @@
         </div>
       </div>
 
+      <!-- Khung Sao lưu dự phòng -->
       <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 space-y-2.5">
-        <div class="text-sm font-bold text-white">💾 Sao lưu &amp; Chuyển máy</div>
-        <p class="text-xs text-slate-400">Dữ liệu của mỗi người được lưu riêng tư ngay trên thiết bị. Bạn có thể tải file sao lưu khi đổi điện thoại.</p>
+        <div class="text-sm font-bold text-white">💾 Sao lưu dự phòng (.json)</div>
+        <p class="text-xs text-slate-400">Xuất thêm bản dự phòng hoặc khôi phục từ file cũ (sau khi nhập sẽ tự đồng bộ lên đám mây).</p>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="exportBackup()"
             class="h-10 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-bold cursor-pointer">
@@ -340,6 +394,11 @@
           <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importBackup(event)" />
         </div>
       </div>
+
+      <button id="btnLogout" type="button" onclick="logoutApp()"
+        class="hidden w-full h-10 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 text-xs font-bold cursor-pointer">
+        🔒 Khóa &amp; Đăng xuất trên máy này
+      </button>
     </div>
   </div>
 
@@ -500,7 +559,7 @@
     const getYearCanChi = (y) => `${CAN[y % 10]} ${CHI[y % 12]}`;
 
     // =========================================================================
-    // 2. TRẠNG THÁI & LƯU TRỮ CỤC BỘ (RIÊNG TƯ CHO TỪNG NGƯỜI DÙNG)
+    // 2. TRẠNG THÁI, LƯU TRỮ CỤC BỘ & ĐỒNG BỘ CLOUDFLARE KV
     // =========================================================================
     const KEY_EVENTS = 'lichnhac_events_v1';
     const KEY_GROUPS = 'lichnhac_groups_v1';
@@ -525,6 +584,11 @@
     let selectedCalDate = getTodayObj();
     let deferredInstallPrompt = null;
 
+    let cloudEnabled = false;
+    let authRequired = false;
+    let isLocked = false;
+    let isSyncing = false;
+
     function getTodayObj() {
       const n = new Date();
       return { day: n.getDate(), month: n.getMonth() + 1, year: n.getFullYear() };
@@ -535,7 +599,95 @@
     const diffDays = (a, b) => Math.round((a.getTime() - b.getTime()) / 86400000);
     const escapeHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-    function loadData() {
+    function setSyncState(state, label) {
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncText');
+      const badge = document.getElementById('cloudStatusBadge');
+      const map = {
+        ok: { dot: 'bg-emerald-400', badge: 'bg-emerald-500/20 text-emerald-300', text: label || 'Đã đồng bộ đám mây' },
+        syncing: { dot: 'bg-[#DFA3CF] animate-pulse', badge: 'bg-[#DFA3CF]/20 text-[#DFA3CF]', text: label || 'Đang đồng bộ...' },
+        local: { dot: 'bg-amber-400', badge: 'bg-amber-500/20 text-amber-300', text: label || 'Chưa gắn KV' },
+        offline: { dot: 'bg-amber-400', badge: 'bg-amber-500/20 text-amber-300', text: label || 'Ngoại tuyến' },
+        error: { dot: 'bg-rose-400', badge: 'bg-rose-500/20 text-rose-300', text: label || 'Lỗi đồng bộ' },
+      };
+      const cfg = map[state] || map.local;
+      dot.className = `w-2 h-2 rounded-full ${cfg.dot}`;
+      txt.textContent = cfg.text;
+      if (badge) {
+        badge.className = `text-[11px] px-2 py-0.5 rounded-full font-bold ${cfg.badge}`;
+        badge.textContent = cfg.text;
+      }
+    }
+
+    function showLoginScreen(errMsg = '') {
+      isLocked = true;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginOverlay').classList.remove('hidden');
+      const errEl = document.getElementById('loginError');
+      if (errMsg) {
+        errEl.textContent = errMsg;
+        errEl.classList.remove('hidden');
+      } else {
+        errEl.classList.add('hidden');
+      }
+      setTimeout(() => document.getElementById('loginPassInput')?.focus(), 100);
+    }
+
+    function showAppShell() {
+      isLocked = false;
+      document.getElementById('loginOverlay').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+    }
+
+    async function submitLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById('loginPassInput');
+      const btn = document.getElementById('loginSubmitBtn');
+      const errEl = document.getElementById('loginError');
+      const password = input.value;
+      if (!password) {
+        errEl.textContent = 'Vui lòng nhập mật khẩu.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Đang kiểm tra...';
+      errEl.classList.add('hidden');
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          errEl.textContent = json.error || 'Sai mật khẩu. Vui lòng thử lại.';
+          errEl.classList.remove('hidden');
+          input.select();
+        } else {
+          input.value = '';
+          showAppShell();
+          await syncFromCloud(false);
+        }
+      } catch (_) {
+        errEl.textContent = 'Không kết nối được máy chủ. Vui lòng kiểm tra mạng.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Mở khóa ứng dụng';
+      }
+    }
+
+    async function logoutApp() {
+      if (!confirm('Đăng xuất và khóa ứng dụng trên máy này?')) return;
+      try {
+        await fetch('/api/logout', { method: 'POST' });
+      } catch (_) {}
+      closeSettingsModal();
+      showLoginScreen();
+    }
+
+    function loadLocalData() {
       try {
         const g = JSON.parse(localStorage.getItem(KEY_GROUPS) || 'null');
         groups = Array.isArray(g) && g.length ? g : [...DEFAULT_GROUPS];
@@ -547,9 +699,115 @@
       } catch (_) { events = []; }
     }
 
-    function persistData() {
+    function persistLocalData() {
       localStorage.setItem(KEY_GROUPS, JSON.stringify(groups));
       localStorage.setItem(KEY_EVENTS, JSON.stringify(events));
+    }
+
+    async function syncToCloud(silent = false) {
+      if (!cloudEnabled) return false;
+      setSyncState('syncing', 'Đang lưu đám mây...');
+      try {
+        const res = await fetch('/api/data', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ groups, events }),
+        });
+        if (res.status === 401) {
+          showLoginScreen('Phiên đăng nhập hết hạn, vui lòng nhập lại mật khẩu.');
+          return false;
+        }
+        if (!res.ok) {
+          setSyncState('error', 'Lỗi lưu đám mây');
+          if (!silent) showToast('⚠️ Đã lưu trên máy nhưng chưa đẩy được lên đám mây.');
+          return false;
+        }
+        setSyncState('ok', 'Đã đồng bộ đám mây');
+        return true;
+      } catch (_) {
+        setSyncState('offline', 'Ngoại tuyến (lưu máy)');
+        return false;
+      }
+    }
+
+    function persistData() {
+      persistLocalData();
+      syncToCloud(true);
+    }
+
+    async function syncFromCloud(showSuccessToast = false) {
+      if (isSyncing) return;
+      isSyncing = true;
+      setSyncState('syncing', 'Đang đồng bộ...');
+      try {
+        const res = await fetch('/api/data', { cache: 'no-store' });
+        if (res.status === 401) {
+          showLoginScreen();
+          return;
+        }
+        showAppShell();
+        const json = await res.json();
+        cloudEnabled = !!json.cloudEnabled;
+        authRequired = !!json.authRequired;
+        document.getElementById('btnLogout').classList.toggle('hidden', !authRequired);
+
+        if (!cloudEnabled) {
+          loadLocalData();
+          cleanupExpiredEvents(false);
+          setSyncState('local', 'Chưa gắn KV');
+          renderAll();
+          updateNotifBadge();
+          checkAndNotifyDueEvents();
+          return;
+        }
+
+        if (json.data && Array.isArray(json.data.events)) {
+          groups = Array.isArray(json.data.groups) && json.data.groups.length
+            ? json.data.groups
+            : [...DEFAULT_GROUPS];
+          events = json.data.events;
+          persistLocalData();
+          const cleaned = cleanupExpiredEvents(false);
+          if (cleaned) await syncToCloud(true);
+          else setSyncState('ok', 'Đã đồng bộ đám mây');
+        } else {
+          // Lần đầu tiên gắn KV: tự động đẩy dữ liệu cũ đang có trên máy lên đám mây
+          loadLocalData();
+          cleanupExpiredEvents(false);
+          await syncToCloud(true);
+        }
+
+        renderAll();
+        updateNotifBadge();
+        checkAndNotifyDueEvents();
+        if (showSuccessToast) showToast('☁️ Đã đồng bộ dữ liệu mới nhất từ đám mây!');
+      } catch (_) {
+        showAppShell();
+        loadLocalData();
+        cleanupExpiredEvents(false);
+        setSyncState('offline', 'Ngoại tuyến');
+        renderAll();
+        updateNotifBadge();
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function manualSync() {
+      await syncFromCloud(true);
+    }
+
+    async function forcePushCloud() {
+      if (!cloudEnabled) {
+        alert('Chưa kết nối kho Cloudflare KV (LICHNHAC_KV). Hãy kiểm tra lại Bước 1 và Bước 3.');
+        return;
+      }
+      if (!confirm('Đẩy toàn bộ danh sách trên máy này ghi đè lên đám mây?')) return;
+      const ok = await syncToCloud(false);
+      if (ok) {
+        closeSettingsModal();
+        showToast('☁️ Đã đẩy dữ liệu từ máy này lên đám mây thành công!');
+      }
     }
 
     function getGroup(id) {
@@ -670,16 +928,19 @@
       return false;
     }
 
-    function cleanupExpiredEvents() {
+    function cleanupExpiredEvents(autoPersist = true) {
       const t = getTodayObj();
       const todayDate = toDateObj(t.day, t.month, t.year);
       const before = events.length;
       events = events.filter((ev) => !getNextOccurrence(ev, todayDate).expired);
       const removed = before - events.length;
       if (removed > 0) {
-        persistData();
+        if (autoPersist) persistData();
+        else persistLocalData();
         showToast(`🧹 Đã tự động xóa ${removed} sự kiện 1 ngày quá hạn.`);
+        return true;
       }
+      return false;
     }
 
     // =========================================================================
@@ -701,7 +962,7 @@
       const leapTxt = l.leap ? ' (Nhuận)' : '';
 
       document.getElementById('headerTodayStr').textContent =
-        `${wd}, ${pad2(t.day)}/${pad2(t.month)} • ${pad2(l.day)}/${pad2(l.month)} ÂL`;
+        `${pad2(t.day)}/${pad2(t.month)} • ${pad2(l.day)}/${pad2(l.month)} ÂL`;
       document.getElementById('heroSolar').textContent =
         `${wd}, ${pad2(t.day)}/${pad2(t.month)}/${t.year}`;
       document.getElementById('heroLunar').textContent =
@@ -1064,12 +1325,12 @@
       if (idx >= 0) events[idx] = payload;
       else events.push(payload);
 
-      persistData();
       closeEventModal();
-      cleanupExpiredEvents();
+      cleanupExpiredEvents(false);
+      persistData();
       renderAll();
       checkAndNotifyDueEvents();
-      showToast('✅ Đã lưu lịch nhắc thành công!');
+      showToast('✅ Đã lưu & đồng bộ lịch nhắc!');
     }
 
     function deleteEvent(id) {
@@ -1122,7 +1383,7 @@
     }
 
     // =========================================================================
-    // 6. THÔNG BÁO CHUẨN APP (SERVICE WORKER), XUẤT .ICS, CHIA SẺ & SAO LƯU
+    // 6. THÔNG BÁO CHUẨN APP (SERVICE WORKER), XUẤT .ICS & SAO LƯU
     // =========================================================================
     function openSettingsModal() {
       updateNotifBadge();
@@ -1258,19 +1519,6 @@
       URL.revokeObjectURL(url);
     }
 
-    async function shareApp() {
-      const shareData = {
-        title: 'Lịch Nhắc Âm Dương',
-        text: 'App nhắc sinh nhật, đám giỗ, công việc Âm lịch & Dương lịch miễn phí nè:',
-        url: window.location.origin,
-      };
-      if (navigator.share) {
-        try { await navigator.share(shareData); return; } catch (_) {}
-      }
-      await navigator.clipboard?.writeText(window.location.origin);
-      showToast('🔗 Đã sao chép đường link trang web để gửi cho bạn bè!');
-    }
-
     function exportBackup() {
       const data = JSON.stringify({ groups, events, exportedAt: new Date().toISOString() }, null, 2);
       const blob = new Blob([data], { type: 'application/json' });
@@ -1291,11 +1539,11 @@
           const parsed = JSON.parse(e.target.result);
           if (Array.isArray(parsed.groups) && parsed.groups.length) groups = parsed.groups;
           if (Array.isArray(parsed.events)) events = parsed.events;
+          cleanupExpiredEvents(false);
           persistData();
-          cleanupExpiredEvents();
           renderAll();
           closeSettingsModal();
-          showToast('✅ Đã khôi phục dữ liệu sao lưu thành công!');
+          showToast('✅ Đã khôi phục & đồng bộ lên đám mây!');
         } catch (_) {
           alert('File sao lưu không đúng định dạng.');
         }
@@ -1326,17 +1574,26 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').then(() => checkAndNotifyDueEvents()).catch(() => {});
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
       });
     }
 
+    // Tự động kéo dữ liệu mới nhất khi quay lại tab / mở lại app trên máy khác
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && !isLocked) {
+        syncFromCloud(false);
+      }
+    });
+
     // Khởi chạy
     initDateDropdowns();
-    loadData();
-    cleanupExpiredEvents();
-    updateNotifBadge();
-    renderAll();
-    setInterval(() => { cleanupExpiredEvents(); checkAndNotifyDueEvents(); }, 60000);
+    syncFromCloud(false);
+    setInterval(() => {
+      if (!isLocked) {
+        cleanupExpiredEvents(true);
+        checkAndNotifyDueEvents();
+      }
+    }, 60000);
   </script>
 </body>
 </html>

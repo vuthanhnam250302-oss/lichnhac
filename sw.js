@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lichnhac-pwa-v1';
+const CACHE_NAME = 'lichnhac-pwa-v3';
 const ASSETS = ['/', '/index.html', '/manifest.json', '/uauaua.png'];
 
 self.addEventListener('install', (event) => {
@@ -18,11 +18,13 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (event.request.method !== 'GET' || url.pathname.startsWith('/api/')) return;
+
   event.respondWith(
     fetch(event.request)
       .then((res) => {
-        if (res.ok && event.request.url.startsWith(self.location.origin)) {
+        if (res.ok && url.origin === self.location.origin) {
           const clone = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
